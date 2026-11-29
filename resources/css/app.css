@@ -2832,3 +2832,64 @@ Category Create Form
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   MOBILE NAVIGATION POLISH
+   Safe-area support and accessible touch targets
+========================================== */
+
+.dashboard-nav {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.dashboard-nav a {
+    min-height: 48px;
+}
+
+.dashboard-nav a:focus-visible {
+    outline: 2px solid #800080;
+    outline-offset: 2px;
+}
+
+@media (max-width: 650px) {
+    .dashboard-page {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    }
+
+    .dashboard-nav {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: calc(100% - 20px);
+        min-height: 68px;
+        gap: 3px;
+        padding: 7px 6px;
+        border-radius: 16px;
+    }
+
+    .dashboard-nav a {
+        min-height: 52px;
+        gap: 4px;
+        padding: 6px 2px;
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    .dashboard-nav .nav-icon {
+        width: 21px;
+        height: 21px;
+    }
+
+    .dashboard-nav a:active {
+        background: #f5eaf5;
+        color: #800080;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-nav,
+    .dashboard-nav a {
+        transition: none;
+    }
+}
