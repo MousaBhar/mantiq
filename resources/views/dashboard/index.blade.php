@@ -1,625 +1,223 @@
 @extends('layouts.app')
 
-@section('title', 'Mantiq - Dashboard')
+@section('title', 'Mantiq - Your Learning Space')
 
 @section('content')
+@php
+    $firstName = explode(' ', trim($user->name))[0] ?? $user->name;
+    $userInitial = strtoupper(mb_substr($user->name, 0, 1));
+@endphp
 
-<style>
-    /* Dashboard Main */
-    .dashboard-page {
-        padding-bottom: 100px;
-    }
+<div class="learner-dashboard">
+    <header class="learner-topbar">
+        <a class="learner-brand" href="{{ route('dashboard') }}" aria-label="Mantiq home">
+            <span class="learner-brand-mark">M</span>
+            <span>Mantiq</span>
+        </a>
 
-    .dashboard-container {
-        max-width: 1150px;
-        margin: 0 auto;
-        padding: 30px 22px;
-    }
-
-    /* Welcome Section */
-    .dashboard-welcome {
-        background: linear-gradient(135deg, #800080, #a64ca6);
-        color: #fff;
-        padding: 38px;
-        border-radius: 22px;
-        margin-bottom: 28px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        box-shadow: 0 10px 30px rgba(128, 0, 128, 0.13);
-    }
-
-    .dashboard-welcome h1 {
-        color: #fff;
-        font-size: 30px;
-        margin: 0 0 12px;
-        font-weight: 700;
-    }
-
-    .dashboard-welcome p {
-        color: rgba(255,255,255,0.88);
-        margin: 0;
-        line-height: 1.7;
-        max-width: 570px;
-    }
-
-    .welcome-button {
-        display: inline-block;
-        background: #fff;
-        color: #800080;
-        padding: 12px 22px;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: 700;
-        white-space: nowrap;
-        transition: 0.2s ease;
-    }
-
-    .welcome-button:hover {
-        background: #f4e8f4;
-        transform: translateY(-2px);
-    }
-
-    /* Section Headings */
-    .dashboard-section-heading {
-        margin: 35px 0 18px;
-    }
-
-    .dashboard-section-heading h2 {
-        color: #29212d;
-        font-size: 23px;
-        margin: 0 0 6px;
-        font-weight: 700;
-    }
-
-    .dashboard-section-heading p {
-        color: #777;
-        font-size: 14px;
-        margin: 0;
-    }
-
-    /* Statistics */
-    .dashboard-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-    }
-
-    .dashboard-stat-card {
-        background: #fff;
-        border: 1px solid #eee5f0;
-        border-radius: 16px;
-        padding: 22px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.035);
-    }
-
-    .dashboard-stat-icon {
-        width: 48px;
-        height: 48px;
-        flex-shrink: 0;
-        background: #f5eafa;
-        border-radius: 13px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .dashboard-stat-icon img {
-        width: 26px;
-        height: 26px;
-        object-fit: contain;
-    }
-
-    .dashboard-stat-card h3 {
-        color: #800080;
-        font-size: 25px;
-        margin: 0 0 4px;
-        font-weight: 700;
-    }
-
-    .dashboard-stat-card span {
-        color: #777;
-        font-size: 13px;
-    }
-
-    /* Learning Cards */
-    .dashboard-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px;
-    }
-
-    .dashboard-item {
-        background: #fff;
-        border: 1px solid #eee5f0;
-        border-radius: 18px;
-        padding: 24px;
-        position: relative;
-        box-shadow: 0 5px 18px rgba(0,0,0,0.035);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .dashboard-item:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(128,0,128,0.09);
-    }
-
-    .dashboard-card {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        text-decoration: none;
-        color: #29212d;
-    }
-
-    .dashboard-icon {
-        width: 62px;
-        height: 62px;
-        flex-shrink: 0;
-        background: #f7eff9;
-        border-radius: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .dashboard-icon img {
-        width: 39px;
-        height: 39px;
-        object-fit: contain;
-    }
-
-    .dashboard-card h2 {
-        font-size: 19px;
-        margin: 0;
-        color: #800080;
-        font-weight: 700;
-    }
-
-    .dashboard-item-description {
-        color: #777;
-        font-size: 14px;
-        margin: 17px 0 14px;
-    }
-
-    .dashboard-item-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding-top: 13px;
-        border-top: 1px solid #f0eaf1;
-    }
-
-    .dashboard-item-count {
-        color: #800080;
-        background: #f7eff9;
-        padding: 7px 11px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .dashboard-item-link {
-        color: #800080;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .dashboard-item-link:hover {
-        text-decoration: underline;
-    }
-
-    /* About Section */
-    .dashboard-about {
-        background: #fff;
-        border: 1px solid #eee5f0;
-        border-radius: 18px;
-        padding: 26px;
-        margin-top: 35px;
-    }
-
-    .dashboard-about h2 {
-        color: #800080;
-        font-size: 21px;
-        margin: 0 0 12px;
-    }
-
-    .dashboard-about p {
-        color: #777;
-        line-height: 1.8;
-        margin: 0;
-    }
-
-    /* Logout */
-    .dashboard-logout {
-        text-align: center;
-        margin-top: 30px;
-    }
-
-    .dashboard-logout button {
-        border: 1px solid #e8d8e8;
-        background: #fff;
-        color: #800080;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 14px;
-        font-weight: 600;
-        padding: 10px 25px;
-        border-radius: 10px;
-        transition: 0.2s ease;
-    }
-
-    .dashboard-logout button:hover {
-        background: #800080;
-        color: #fff;
-    }
-
-    /* Bottom Navigation */
-    .dashboard-nav {
-        z-index: 100;
-    }
-
-    .dashboard-nav a {
-        text-decoration: none;
-    }
-
-    /* Responsive */
-    @media (max-width: 700px) {
-
-        .dashboard-container {
-            padding: 20px 15px;
-        }
-
-        .dashboard-welcome {
-            padding: 25px 20px;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .dashboard-welcome h1 {
-            font-size: 24px;
-        }
-
-        .dashboard-stats {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .dashboard-grid {
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .dashboard-item {
-            padding: 20px;
-        }
-
-        .dashboard-section-heading h2 {
-            font-size: 20px;
-        }
-    }
-</style>
-
-<div class="dashboard-page">
-
-    <main class="dashboard-container">
-
-        <!-- Welcome Section -->
-        <section class="dashboard-welcome">
-
-            <div>
-                <h1>Welcome {{ $user->name }}! 👋</h1>
-
-                <p>
-                    Welcome to Mantiq! Explore learning resources,
-                    discover new skills, and continue your learning journey.
-                </p>
-            </div>
-
-            <a href="#learning-hubs" class="welcome-button">
-                Explore Learning
+        <div class="learner-topbar-actions">
+            <a class="learner-mentor-link" href="{{ route('assistant.index') }}">
+                <span aria-hidden="true">✦</span>
+                <span>Learning mentor</span>
             </a>
 
+            <div class="learner-user-chip">
+                <span class="learner-avatar" aria-hidden="true">{{ $userInitial }}</span>
+                <span class="learner-user-name">{{ $user->name }}</span>
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST" class="learner-logout-form">
+                @csrf
+                <button type="submit" class="learner-logout" aria-label="Log out">Log out</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="learner-main">
+        <section class="learner-hero">
+            <div class="learner-hero-copy">
+                <span class="learner-eyebrow">YOUR LEARNING SPACE</span>
+                <h1>Welcome back, {{ $firstName }}<span aria-hidden="true">.</span></h1>
+                <p>Keep building your skills, explore new ideas, and take the next step in your learning journey.</p>
+                <a class="learner-primary-button" href="#learning-paths">
+                    Explore learning paths <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="learner-hero-art" aria-hidden="true">
+                <div class="learner-art-ring learner-art-ring-one"></div>
+                <div class="learner-art-ring learner-art-ring-two"></div>
+                <div class="learner-art-core">M</div>
+                <span class="learner-art-star learner-art-star-one">✦</span>
+                <span class="learner-art-star learner-art-star-two">✧</span>
+                <span class="learner-art-label">LEARN · GROW · BUILD</span>
+            </div>
         </section>
+
+        <form class="learner-search" action="{{ route('search') }}" method="GET" role="search">
+            <span class="learner-search-icon" aria-hidden="true">⌕</span>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search courses, lessons, and resources…" aria-label="Search learning resources">
+            <button type="submit">Search</button>
+        </form>
 
         @include('dashboard.partials.continue')
 
-
-        <!-- Learning Statistics -->
-        <section>
-
-            <div class="dashboard-section-heading">
-                <h2>Your Learning Overview</h2>
-                <p>A quick look at the available learning resources.</p>
+        <section class="learner-section" aria-labelledby="learning-overview-title">
+            <div class="learner-section-heading">
+                <div>
+                    <span class="learner-section-kicker">AT A GLANCE</span>
+                    <h2 id="learning-overview-title">Your learning overview</h2>
+                    <p>Explore the resources available across Mantiq.</p>
+                </div>
             </div>
 
-            <div class="dashboard-stats">
-
-                <article class="dashboard-stat-card">
-
-                    <div class="dashboard-stat-icon">
-                        <img src="{{ asset('images/mantiq/tech-track.svg') }}"
-                             alt="">
-                    </div>
-
-                    <div>
-                        <h3>{{ $techContents->count() }}</h3>
-                        <span>Published Tech Items</span>
-                    </div>
-
+            <div class="learner-stats-grid">
+                <article class="learner-stat-card">
+                    <span class="learner-stat-icon learner-stat-icon-tech">
+                        <img src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
+                    </span>
+                    <span class="learner-stat-value">{{ $techContents->count() }}</span>
+                    <span class="learner-stat-label">Tech resources</span>
                 </article>
 
-
-                <article class="dashboard-stat-card">
-
-                    <div class="dashboard-stat-icon">
-                        <img src="{{ asset('images/mantiq/b2b-route.svg') }}"
-                             alt="">
-                    </div>
-
-                    <div>
-                        <h3>{{ $businessContents->count() }}</h3>
-                        <span>Published Business Items</span>
-                    </div>
-
+                <article class="learner-stat-card">
+                    <span class="learner-stat-icon learner-stat-icon-business">
+                        <img src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
+                    </span>
+                    <span class="learner-stat-value">{{ $businessContents->count() }}</span>
+                    <span class="learner-stat-label">Business resources</span>
                 </article>
 
-
-                <article class="dashboard-stat-card">
-
-                    <div class="dashboard-stat-icon">
-                        <img src="{{ asset('images/mantiq/buildcast.svg') }}"
-                             alt="">
-                    </div>
-
-                    <div>
-                        <h3>{{ $podcasts->count() }}</h3>
-                        <span>Published Podcast Episodes</span>
-                    </div>
-
+                <article class="learner-stat-card">
+                    <span class="learner-stat-icon learner-stat-icon-podcast">
+                        <img src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
+                    </span>
+                    <span class="learner-stat-value">{{ $podcasts->count() }}</span>
+                    <span class="learner-stat-label">Podcast episodes</span>
                 </article>
-
             </div>
-
         </section>
 
-
-        <!-- Learning Hubs -->
-        <section id="learning-hubs">
-
-            <div class="dashboard-section-heading">
-                <h2>Explore Learning</h2>
-                <p>Choose a learning path and start exploring.</p>
+        <section class="learner-section" id="learning-paths" aria-labelledby="learning-paths-title">
+            <div class="learner-section-heading learner-section-heading-row">
+                <div>
+                    <span class="learner-section-kicker">FIND YOUR NEXT STEP</span>
+                    <h2 id="learning-paths-title">Explore learning paths</h2>
+                    <p>Choose an area and start learning at your own pace.</p>
+                </div>
             </div>
 
-
-            <div class="dashboard-grid">
-
-                <!-- Tech Track -->
-                <article class="dashboard-item">
-
-                    <a href="{{ route('learning.index', ['track' => 'tech']) }}"
-                       class="dashboard-card">
-
-                        <div class="dashboard-icon">
-                            <img src="{{ asset('images/mantiq/tech-track.svg') }}"
-                                 alt="Tech Track">
-                        </div>
-
-                        <h2>Tech Track</h2>
-
-                    </a>
-
-                    <p class="dashboard-item-description">
-                        Explore technical courses and develop your programming
-                        and technology skills.
-                    </p>
-
-                    <div class="dashboard-item-footer">
-
-                        <span class="dashboard-item-count">
-                            {{ $techContents->count() }} Published Items
+            <div class="learner-path-grid">
+                <article class="learner-path-card learner-path-tech">
+                    <div class="learner-path-topline">
+                        <span class="learner-path-icon">
+                            <img src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
                         </span>
-
-                        <a href="{{ route('learning.index', ['track' => 'tech']) }}"
-                           class="dashboard-item-link">
-                            Explore Track →
-                        </a>
-
+                        <span class="learner-path-count">{{ $techContents->count() }} resources</span>
                     </div>
-
+                    <h3>Tech Track</h3>
+                    <p>Build practical technology skills through technical courses, lessons, and learning resources.</p>
+                    <a href="{{ route('learning.index', ['track' => 'tech']) }}" class="learner-path-link">
+                        Explore Tech Track <span aria-hidden="true">→</span>
+                    </a>
                 </article>
 
-
-                <!-- B2B Route -->
-                <article class="dashboard-item">
-
-                    <a href="{{ route('learning.index', ['track' => 'business']) }}"
-                       class="dashboard-card">
-
-                        <div class="dashboard-icon">
-                            <img src="{{ asset('images/mantiq/b2b-route.svg') }}"
-                                 alt="B2B Route">
-                        </div>
-
-                        <h2>B2B Route</h2>
-
-                    </a>
-
-                    <p class="dashboard-item-description">
-                        Discover business resources and build your professional
-                        and entrepreneurial skills.
-                    </p>
-
-                    <div class="dashboard-item-footer">
-
-                        <span class="dashboard-item-count">
-                            {{ $businessContents->count() }} Published Items
+                <article class="learner-path-card learner-path-business">
+                    <div class="learner-path-topline">
+                        <span class="learner-path-icon">
+                            <img src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
                         </span>
-
-                        <a href="{{ route('learning.index', ['track' => 'business']) }}"
-                           class="dashboard-item-link">
-                            Explore Route →
-                        </a>
-
+                        <span class="learner-path-count">{{ $businessContents->count() }} resources</span>
                     </div>
-
+                    <h3>B2B Route</h3>
+                    <p>Develop business knowledge, professional skills, and an entrepreneurial mindset.</p>
+                    <a href="{{ route('learning.index', ['track' => 'business']) }}" class="learner-path-link">
+                        Explore B2B Route <span aria-hidden="true">→</span>
+                    </a>
                 </article>
 
-
-                <!-- BuildCast -->
-                <article class="dashboard-item">
-
-                    <a href="{{ route('learning.podcasts') }}"
-                       class="dashboard-card">
-
-                        <div class="dashboard-icon">
-                            <img src="{{ asset('images/mantiq/buildcast.svg') }}"
-                                 alt="BuildCast">
-                        </div>
-
-                        <h2>BuildCast</h2>
-
-                    </a>
-
-                    <p class="dashboard-item-description">
-                        Listen to useful discussions, explore new ideas,
-                        and gain knowledge through podcasts.
-                    </p>
-
-                    <div class="dashboard-item-footer">
-
-                        <span class="dashboard-item-count">
-                            {{ $podcasts->count() }} Published Episodes
+                <article class="learner-path-card learner-path-podcast">
+                    <div class="learner-path-topline">
+                        <span class="learner-path-icon">
+                            <img src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
                         </span>
-
-                        <a href="{{ route('learning.podcasts') }}"
-                           class="dashboard-item-link">
-                            Explore Podcasts →
-                        </a>
-
+                        <span class="learner-path-count">{{ $podcasts->count() }} episodes</span>
                     </div>
-
-                </article>
-
-
-                <!-- About Me -->
-                <article class="dashboard-item">
-
-                    <a href="#about-me" class="dashboard-card">
-
-                        <div class="dashboard-icon">
-                            <img src="{{ asset('images/mantiq/about-me.svg') }}"
-                                 alt="About Mantiq">
-                        </div>
-
-                        <h2>About Mantiq</h2>
-
+                    <h3>BuildCast</h3>
+                    <p>Discover conversations, useful perspectives, and ideas through the podcast library.</p>
+                    <a href="{{ route('learning.podcasts') }}" class="learner-path-link">
+                        Explore podcasts <span aria-hidden="true">→</span>
                     </a>
-
-                    <p class="dashboard-item-description">
-                        Learn more about Mantiq and our mission to make
-                        learning accessible and meaningful.
-                    </p>
-
-                    <div class="dashboard-item-footer">
-
-                        <span class="dashboard-item-count">
-                            Platform Information
-                        </span>
-
-                        <a href="#about-me" class="dashboard-item-link">
-                            Learn More →
-                        </a>
-
-                    </div>
-
                 </article>
+            </div>
+        </section>
 
+        <section class="learner-section" aria-labelledby="learner-tools-title">
+            <div class="learner-section-heading">
+                <div>
+                    <span class="learner-section-kicker">HERE TO SUPPORT YOU</span>
+                    <h2 id="learner-tools-title">Your learning tools</h2>
+                    <p>Get help when you need it and keep track of your achievements.</p>
+                </div>
             </div>
 
+            <div class="learner-tools-grid">
+                <a href="{{ route('assistant.index') }}" class="learner-tool-card">
+                    <span class="learner-tool-icon">✦</span>
+                    <span class="learner-tool-copy">
+                        <strong>AI Learning Mentor</strong>
+                        <small>Ask questions and get help with lessons or learning resources.</small>
+                    </span>
+                    <span class="learner-tool-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a href="{{ route('certificates.index') }}" class="learner-tool-card">
+                    <span class="learner-tool-icon learner-tool-icon-certificate">♧</span>
+                    <span class="learner-tool-copy">
+                        <strong>My Certificates</strong>
+                        <small>View your earned certificates and completed learning milestones.</small>
+                    </span>
+                    <span class="learner-tool-count">{{ $certificatesCount }}</span>
+                </a>
+            </div>
         </section>
 
-
-        <!-- About Mantiq -->
-        <section id="about-me" class="dashboard-about">
-
-            <h2>About Mantiq</h2>
-
-            <p>
-                Welcome to Mantiq, your learning and development platform.
-                Our goal is to help you explore knowledge, develop new skills,
-                and continue growing through valuable learning resources.
-            </p>
-
+        <section class="learner-about" id="about-mantiq">
+            <div>
+                <span class="learner-section-kicker">ABOUT THE PLATFORM</span>
+                <h2>Learning that moves you forward.</h2>
+                <p>Mantiq brings technical and business learning resources together to help you discover knowledge, develop practical skills, and keep growing.</p>
+            </div>
+            <span class="learner-about-mark" aria-hidden="true">M</span>
         </section>
 
-
-        <!-- Logout -->
-        <div class="dashboard-logout">
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-
-                <button type="submit">
-                    Logout
-                </button>
-
-            </form>
-
-        </div>
-
+        <footer class="learner-footer">
+            <span>© {{ date('Y') }} Mantiq</span>
+            <span>Learn · Grow · Build</span>
+        </footer>
     </main>
 
-
-    <!-- Bottom Navigation -->
- 
-<nav class="dashboard-nav">
-
-    <a href="{{ route('dashboard') }}" class="active">
-        <img class="nav-icon"
-             src="{{ asset('images/mantiq/home.svg') }}"
-             alt="">
-        <span>Home</span>
-    </a>
-
-    <a href="{{ route('learning.index', ['track' => 'tech']) }}">
-        <img class="nav-icon"
-             src="{{ asset('images/mantiq/tech-track.svg') }}"
-             alt="">
-        <span>Tech</span>
-    </a>
-
-    <a href="{{ route('learning.index', ['track' => 'business']) }}">
-        <img class="nav-icon"
-             src="{{ asset('images/mantiq/b2b-route.svg') }}"
-             alt="">
-        <span>Business</span>
-    </a>
-
-    <a href="{{ route('learning.podcasts') }}">
-        <img class="nav-icon"
-             src="{{ asset('images/mantiq/buildcast.svg') }}"
-             alt="">
-        <span>Podcast</span>
-    </a>
-
-    <a href="#about-me">
-        <img class="nav-icon"
-             src="{{ asset('images/mantiq/about-me.svg') }}"
-             alt="">
-        <span>About</span>
-    </a>
-
-</nav>
-
-
+    <nav class="dashboard-nav learner-bottom-nav" aria-label="Learner navigation">
+        <a href="{{ route('dashboard') }}" class="active" aria-current="page">
+            <img class="nav-icon" src="{{ asset('images/mantiq/home.svg') }}" alt="">
+            <span>Home</span>
+        </a>
+        <a href="{{ route('learning.index', ['track' => 'tech']) }}">
+            <img class="nav-icon" src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
+            <span>Tech</span>
+        </a>
+        <a href="{{ route('learning.index', ['track' => 'business']) }}">
+            <img class="nav-icon" src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
+            <span>Business</span>
+        </a>
+        <a href="{{ route('learning.podcasts') }}">
+            <img class="nav-icon" src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
+            <span>Podcast</span>
+        </a>
+        <a href="#about-mantiq">
+            <img class="nav-icon" src="{{ asset('images/mantiq/about-me.svg') }}" alt="">
+            <span>About</span>
+        </a>
+    </nav>
 </div>
-
 @endsection
