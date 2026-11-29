@@ -1,43 +1,40 @@
-{{-- Learner shortcuts: search, mentor, certificates, continue learning --}}
-<section style="margin-bottom: 26px;">
-
-    <form action="{{ route('search') }}" method="GET"
-          style="display:flex; gap:10px; margin-bottom:18px;">
-        <input type="search" name="q" placeholder="ابحث عن دورة أو درس…" dir="auto"
-               style="flex:1; padding:13px 16px; border:1px solid #e3d3e3; border-radius:12px; font-size:15px; background:#fff;">
-        <button type="submit" class="learning-view-button" style="border:0; cursor:pointer;">Search</button>
-    </form>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-bottom: 22px;">
-        <a href="{{ route('assistant.index') }}"
-           style="text-decoration:none; background:#fff; border:1px solid #eee5f0; border-radius:16px; padding:18px; display:block;">
-            <strong style="color:#800080;">💬 {{ config('assistant.name') }}</strong>
-            <p style="margin:6px 0 0; color:#777; font-size:14px;">اسأل عن أي درس أو اطلب ترشيح دورة.</p>
-        </a>
-        <a href="{{ route('certificates.index') }}"
-           style="text-decoration:none; background:#fff; border:1px solid #eee5f0; border-radius:16px; padding:18px; display:block;">
-            <strong style="color:#800080;">🎓 My Certificates ({{ $certificatesCount }})</strong>
-            <p style="margin:6px 0 0; color:#777; font-size:14px;">شهاداتك عند إكمال الدورات.</p>
-        </a>
+{{-- Continue learning: enrolled courses and learner progress --}}
+<section class="learner-section learner-continue-section" aria-labelledby="continue-learning-title">
+    <div class="learner-section-heading">
+        <div>
+            <span class="learner-section-kicker">PICK UP WHERE YOU LEFT OFF</span>
+            <h2 id="continue-learning-title">Continue learning</h2>
+            <p>Your enrolled learning paths, all in one place.</p>
+        </div>
     </div>
 
     @if($continueLearning->isNotEmpty())
-        <div class="dashboard-section-heading">
-            <h2>Continue Learning</h2>
-            <p>Pick up where you left off.</p>
-        </div>
-
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+        <div class="learner-continue-grid">
             @foreach($continueLearning as $item)
-                <a href="{{ route('learning.show', $item->content) }}"
-                   style="text-decoration:none; color:inherit; background:#fff; border:1px solid #eee5f0; border-radius:16px; padding:18px; display:block;">
+                <a href="{{ route('learning.show', $item->content) }}" class="learner-continue-card">
+                    <span class="learner-continue-label">IN PROGRESS</span>
                     <strong dir="auto">{{ $item->content->title }}</strong>
-                    <div style="height:8px; background:#eee; border-radius:20px; overflow:hidden; margin:12px 0 8px;">
-                        <div style="width:{{ $item->percent }}%; height:100%; background:#800080;"></div>
-                    </div>
-                    <small style="color:#777;">{{ $item->done }}/{{ $item->total }} lessons · {{ $item->percent }}%</small>
+                    <span class="learner-progress-track" role="progressbar"
+                          aria-valuenow="{{ $item->percent }}" aria-valuemin="0" aria-valuemax="100"
+                          aria-label="Course progress">
+                        <span style="width: {{ $item->percent }}%"></span>
+                    </span>
+                    <span class="learner-progress-meta">
+                        <span>{{ $item->done }} of {{ $item->total }} lessons</span>
+                        <strong>{{ $item->percent }}%</strong>
+                    </span>
+                    <span class="learner-continue-link">Continue course <span aria-hidden="true">→</span></span>
                 </a>
             @endforeach
+        </div>
+    @else
+        <div class="learner-empty-continue">
+            <span class="learner-empty-icon" aria-hidden="true">✦</span>
+            <div>
+                <strong>Your learning journey starts here</strong>
+                <p>You have not enrolled in a course yet. Explore the learning paths and choose what interests you.</p>
+            </div>
+            <a href="#learning-paths">Browse learning paths <span aria-hidden="true">→</span></a>
         </div>
     @endif
 </section>
