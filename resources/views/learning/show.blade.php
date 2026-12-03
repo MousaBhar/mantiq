@@ -1,272 +1,96 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - ' . $content->title)
-
+@section('title', $content->display_title)
+@section('description', \Illuminate\Support\Str::limit(strip_tags((string) $content->display_description), 150))
 @section('content')
+@php
+    $firstLesson = $content->lessons->first();
+    $nextLesson = $content->lessons->first(fn ($l) => ! $completedLessonIds->contains($l->id)) ?? $firstLesson;
+    $preview = $content->lessons->first(fn ($l) => $l->is_preview && $l->embed_url);
+    $previewEmbed = $preview?->embed_url;
+@endphp
+<section class="page-head" style="padding-bottom:5.5rem">
+    <div class="container-x">
+        <div class="crumbs"><a href="{{ route('home') }}">{{ __('Home') }}</a> / <a href="{{ route('learning.index', $content->track ?? 'tech') }}">{{ $content->track === 'business' ? __('Business') : __('Tech') }}</a></div>
+        @if ($content->category)<span class="badge" style="background:rgb(255 255 255 / .15);color:#fde68a">{{ $content->category->display_name }}</span>@endif
+        <h1 style="margin-top:.6rem;max-width:44rem">{{ $content->display_title }}</h1>
+        <div class="flex wrap gap-4 mt-3" style="color:#c7d2fe">
+            @if ($content->instructor)<span>🧑‍🏫 {{ $content->instructor->name }}</span>@endif
+            <span>📖 {{ $totalLessons }} {{ __('lessons') }}</span>
+            @if ($content->duration_minutes)<span>⏱ {{ $content->duration_minutes }} {{ __('min') }}</span>@endif
+            @if ($content->level)<span>📶 {{ __(ucfirst($content->level)) }}</span>@endif
+            <span>🎓 {{ __('Certificate included') }}</span>
+        </div>
+    </div>
+</section>
 
-<div class="dashboard-page">
+<div class="container-x">
+    <div class="course-layout">
+        <div class="stack" style="min-width:0">
+            @if ($previewEmbed && ! $canView)
+                <div class="player"><iframe src="{{ $previewEmbed }}" title="{{ $preview->display_title }}" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+            @elseif ($content->cover_url)
+                <div class="card" style="overflow:hidden"><img src="{{ $content->cover_url }}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover"></div>
+            @endif
 
-    <main class="dashboard-container">
+            @if ($content->display_description)
+                <div class="card card-pad"><h2 class="bold mb-2" style="font-size:1.3rem">{{ __('About this course') }}</h2><div class="prose">{!! nl2br(e($content->display_description)) !!}</div></div>
+            @endif
 
-        <!-- Header -->
-        <header class="dashboard-header">
-
-            <h1>Course Details</h1>
-
-            <a href="{{ route('learning.index', $content->track) }}"
-               class="coffee-button">
-                Back to Courses
-            </a>
-
-        </header>
-
-        <!-- Success Message -->
-        @if(session('success'))
-            <div role="status"
-                 style="padding: 12px 16px; margin-bottom: 20px; background: #f0eaf5; color: #800080; border-radius: 10px;">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <!-- Course Information -->
-        <section class="learning-courses">
-
-            <article class="learning-course-card">
-
-                <div class="learning-course-info">
-
-                    <h2>{{ $content->title }}</h2>
-
-                    @if($content->description)
-                        <p>{{ $content->description }}</p>
-                    @else
-                        <p>No description available for this course.</p>
-                    @endif
-
-                    <!-- Course Metadata -->
-                    <div class="learning-course-meta">
-
-                        @if($content->category)
-                            <span>
-                                Category: {{ $content->category->name }}
-                            </span>
-                        @endif
-
-                        @if($content->level)
-                            <span>
-                                Level: {{ ucfirst($content->level) }}
-                            </span>
-                        @endif
-
-                        @if($content->duration_minutes)
-                            <span>
-                                Duration: {{ $content->duration_minutes }} minutes
-                            </span>
-                        @endif
-
-                        <span>
-                            {{ $totalLessons }}
-                            {{ $totalLessons === 1 ? 'Lesson' : 'Lessons' }}
-                        </span>
-
-                    </div>
-
-                    <!-- Course Progress -->
-                    @if($canView)
-
-                        <div style="margin-top: 25px;">
-
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-
-                                <strong>Course Progress</strong>
-
-                                <strong style="color: #800080;">
-                                    {{ $progressPercentage }}%
-                                </strong>
-
-                            </div>
-
-                            <div style="width: 100%; height: 12px; background: #eee; border-radius: 20px; overflow: hidden;">
-
-                                <div style="
-                                    width: {{ $progressPercentage }}%;
-                                    height: 100%;
-                                    background: #800080;
-                                    border-radius: 20px;
-                                    transition: width 0.3s ease;
-                                "></div>
-
-                            </div>
-
-                            <p style="margin-top: 10px; color: #777; font-size: 14px;">
-
-                                {{ $completedLessons }} of {{ $totalLessons }}
-                                {{ $totalLessons === 1 ? 'lesson' : 'lessons' }}
-                                completed
-
-                            </p>
-
-                        </div>
-
-                    @endif
-
-                    <!-- Certificate -->
-                    @if($certificate)
-                        <div style="margin-top: 22px; padding: 16px 18px; background: #f5eaf5; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <div>
-                                <strong style="color: #690069;">🎓 You earned a certificate</strong>
-                                <div style="color: #777; font-size: 13px; margin-top: 4px;">Code: {{ $certificate->code }}</div>
-                            </div>
-                            <a href="{{ route('certificates.show', $certificate) }}" class="learning-view-button">View certificate</a>
-                        </div>
-                    @endif
-
-                    <!-- Course Enrollment -->
-                    @if($isEnrolled)
-
-                        <div style="margin-top: 20px;">
-                            <span class="learning-view-button">
-                                Already Enrolled
-                            </span>
-                        </div>
-
-                    @elseif($content->status === 'published' && (float) $content->price <= 0)
-
-                        <div style="margin-top: 20px;">
-
-                            @auth
-                                <form action="{{ route('learning.enroll', $content->id) }}"
-                                      method="POST">
-
-                                    @csrf
-
-                                    <button type="submit"
-                                            class="learning-view-button">
-                                        Enroll Now
-                                    </button>
-
-                                </form>
-                            @else
-                                <a href="{{ route('login') }}"
-                                   class="learning-view-button">
-                                    Sign In to Enroll
-                                </a>
-                            @endauth
-
-                        </div>
-
-                    @elseif($content->status === 'published' && (float) $content->price > 0)
-
-                        <div style="margin-top: 20px;">
-                            <span style="color: #777;">
-                                Paid Course — Enrollment Required
-                            </span>
-                        </div>
-
-                    @endif
-
+            <div class="card card-pad">
+                <div class="flex between items-center mb-4"><h2 class="bold" style="font-size:1.3rem">{{ __('Course content') }}</h2><span class="muted sm">{{ $totalLessons }} {{ __('lessons') }}</span></div>
+                <div class="stack">
+                    @forelse ($content->lessons as $i => $lesson)
+                        @php $open = $canView || ($lesson->is_preview && auth()->check()); $done = $completedLessonIds->contains($lesson->id); @endphp
+                        @if ($open)<a href="{{ route('learning.lessons.show', $lesson) }}" class="lesson-row {{ $done ? 'done' : '' }}">@else<div class="lesson-row {{ $done ? 'done' : '' }}">@endif
+                            <span class="lesson-num">{{ $done ? '✓' : $i + 1 }}</span>
+                            <div style="flex:1;min-width:0"><div class="bold">{{ $lesson->display_title }}</div>
+                                @if ($lesson->duration_minutes)<div class="muted sm">⏱ {{ $lesson->duration_minutes }} {{ __('min') }}</div>@endif</div>
+                            @if ($lesson->is_preview)<span class="badge badge-ok">{{ __('Free preview') }}</span>@endif
+                            @unless ($open)<span class="muted">🔒</span>@endunless
+                        @if ($open)</a>@else</div>@endif
+                    @empty
+                        <p class="muted">{{ __('Lessons are coming soon.') }}</p>
+                    @endforelse
                 </div>
-
-            </article>
-
-        </section>
-
-        <!-- Course Lessons -->
-        <section class="learning-courses">
-
-            <div class="learning-section-heading">
-
-                <h2>Course Lessons</h2>
-
-                <span>
-                    {{ $totalLessons }}
-                    {{ $totalLessons === 1 ? 'Lesson' : 'Lessons' }}
-                </span>
-
             </div>
-
-            @forelse($content->lessons as $index => $lesson)
-
-                <article class="learning-course-card">
-
-                    <div class="learning-course-info">
-
-                        <h3>
-                            Lesson {{ $index + 1 }}:
-                            {{ $lesson->title }}
-                        </h3>
-
-                        @if($lesson->description)
-                            <p>{{ $lesson->description }}</p>
-                        @endif
-
-                        <!-- Lesson Completion Status -->
-                        @if($canView)
-
-                            @if($completedLessonIds->contains($lesson->id))
-
-                                <span style="display: inline-block; margin-top: 10px; color: #198754; font-weight: bold;">
-                                    ✓ Completed
-                                </span>
-
-                            @else
-
-                                <span style="display: inline-block; margin-top: 10px; color: #777; font-weight: bold;">
-                                    Not Completed
-                                </span>
-
-                            @endif
-
-                        @endif
-
-                    </div>
-
-                    @if($canView)
-
-                        <a href="{{ route('learning.lessons.show', $lesson->id) }}"
-                           class="learning-view-button">
-                            View Lesson
-                        </a>
-
-                    @else
-
-                        <span style="color: #777;">
-                            <i>Locked</i>
-                        </span>
-
-                    @endif
-
-                </article>
-
-            @empty
-
-                <div class="learning-empty-state">
-
-                    <h3>No Lessons Available Yet</h3>
-
-                    <p>
-                        Lessons for this course have not been added yet.
-                        Please check back later.
-                    </p>
-
-                </div>
-
-            @endforelse
-
-        </section>
-
-        <!-- Back Button -->
-        <div class="learning-back-action">
-
-            <a href="{{ route('learning.index', $content->track) }}"
-               class="coffee-button">
-                Back to Courses
-            </a>
-
         </div>
 
-    </main>
-
+        <aside class="card buy-card">
+            <div class="card-pad stack">
+                @if ($canView)
+                    <div class="flex between"><b>{{ __('Your progress') }}</b><b style="color:var(--brand-600)">{{ $progressPercentage }}%</b></div>
+                    <div class="progress"><span style="width:{{ $progressPercentage }}%"></span></div>
+                    <div class="muted sm">{{ $completedLessons }} / {{ $totalLessons }} {{ __('lessons') }}</div>
+                    @if ($nextLesson)<a href="{{ route('learning.lessons.show', $nextLesson) }}" class="btn btn-primary btn-lg btn-block">{{ $completedLessons ? __('Continue') : __('Start learning') }}</a>@endif
+                    @if ($certificate)
+                        <a href="{{ route('certificates.show', $certificate) }}" class="btn btn-accent btn-block">🎓 {{ __('View your certificate') }}</a>
+                    @else
+                        <p class="muted sm">🎓 {{ __('Complete every lesson to earn your certificate automatically.') }}</p>
+                    @endif
+                @else
+                    <div class="price {{ $content->is_free ? 'free' : '' }}" style="font-size:2rem">{{ money($content->price) }}</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-lg btn-block" onclick="">{{ __('Log in to enroll') }}</a>
+                        <a href="{{ route('register') }}" class="btn btn-ghost btn-block">{{ __('Create free account') }}</a>
+                    @else
+                        @if ($content->is_free)
+                            <form method="POST" action="{{ route('learning.enroll', $content) }}">@csrf<button class="btn btn-primary btn-lg btn-block">{{ __('Enroll for free') }}</button></form>
+                        @else
+                            <a href="{{ route('checkout.show', $content) }}" class="btn btn-primary btn-lg btn-block">🛒 {{ __('Buy this course') }}</a>
+                            <p class="muted sm center">{{ __('Pay by bank transfer or e-wallet. Access opens once payment is confirmed.') }}</p>
+                        @endif
+                    @endguest
+                @endif
+                <hr style="border:0;border-top:1px solid var(--line)">
+                <ul class="stack sm" style="color:var(--ink-2)">
+                    <li>🎬 {{ __('Video lessons with notes') }}</li>
+                    <li>🧠 {{ __('Quiz after each lesson') }}</li>
+                    <li>🔁 {{ __('Spaced review reminders') }}</li>
+                    <li>🎓 {{ __('Verified PDF certificate') }}</li>
+                    <li>📱 {{ __('Learn on any device') }}</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
 </div>
-
 @endsection

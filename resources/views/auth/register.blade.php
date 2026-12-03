@@ -1,92 +1,23 @@
-@extends('layouts.app')
-
-@section('title', 'Mantiq - Sign Up')
-
+@extends('layouts.auth')
+@section('title', __('Sign up'))
 @section('content')
-<div class="login-container">
-
-    <div class="logo">
-        <h1 style="display:flex;align-items:center;justify-content:center;gap:12px;"><img src="{{ asset('images/brand/logo-mark.svg') }}" alt="" width="42" height="42"><span>Mantiq</span></h1>
-    </div>
-
-    <h2 class="title">Create Your Account</h2>
+    <h1 style="font-size:2rem;font-weight:800">{{ __('Create your account') }} 🚀</h1>
+    <p class="muted mb-6">{{ __('Free to join. Start learning in less than a minute.') }}</p>
 
     <form method="POST" action="{{ route('register.submit') }}">
         @csrf
-
-        <div class="form-group">
-            <label for="name">Full Name</label>
-            <div class="input-box">
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Enter your full name"
-                    value="{{ old('name') }}"
-                    required
-                    autofocus
-                >
-            </div>
-            @error('name')
-                <small style="color: red;">{{ $message }}</small>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <div class="input-box">
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value="{{ old('email') }}"
-                    required
-                >
-            </div>
-            @error('email')
-                <small style="color: red;">{{ $message }}</small>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="password">Password</label>
-            <div class="input-box">
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Create a password"
-                    required
-                >
-            </div>
-            @error('password')
-                <small style="color: red;">{{ $message }}</small>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="password_confirmation">Confirm Password</label>
-            <div class="input-box">
-                <input
-                    type="password"
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    placeholder="Confirm your password"
-                    required
-                >
-            </div>
-        </div>
-
-        <button type="submit" class="login-button">
-            Create Account
-        </button>
+        <x-field name="name" :label="__('Full name')" required autocomplete="name" />
+        <x-field name="email" type="email" :label="__('Email')" required autocomplete="email" />
+        <x-field name="password" type="password" :label="__('Password')" required autocomplete="new-password" :hint="__('At least 8 characters.')" />
+        <x-field name="password_confirmation" type="password" :label="__('Confirm password')" required autocomplete="new-password" />
+        <p class="hint mb-4">{{ __('By signing up you agree to our') }} <a href="{{ route('pages.terms') }}" style="text-decoration:underline">{{ __('Terms of use') }}</a> {{ __('and') }} <a href="{{ route('pages.privacy') }}" style="text-decoration:underline">{{ __('Privacy policy') }}</a>.</p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ __('Create account') }}</button>
     </form>
 
-    <p class="signup">
-        Already have an account?
-        <a href="{{ route('login') }}">Sign In</a>
-    </p>
+    @if (config('services.google.client_id'))
+        <div class="divider">{{ __('or') }}</div>
+        <a href="{{ route('auth.google') }}" class="btn btn-ghost btn-block">{{ __('Continue with Google') }}</a>
+    @endif
 
-</div>
+    <p class="center mt-6 muted">{{ __('Already have an account?') }} <a href="{{ route('login') }}" class="bold" style="color:var(--brand-600)">{{ __('Log in') }}</a></p>
 @endsection

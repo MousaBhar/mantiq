@@ -44,6 +44,9 @@ class DashboardController extends Controller
             'user' => $user,
             'continueLearning' => $continueLearning,
             'certificatesCount' => $user->certificates()->count(),
+            'reviewsDue' => app(\App\Services\ReviewScheduler::class)->dueCount($user),
+            'unreadNotifications' => $user->unreadNotifications()->count(),
+            'isTeacher' => $user->isTeacher() || $user->isAdmin(),
 
             // Technical courses
             'techContents' => $publishedContents

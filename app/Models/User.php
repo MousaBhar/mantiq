@@ -104,4 +104,42 @@ class User extends Authenticatable
     {
         return $this->role?->slug === 'admin';
     }
+
+    public function isTeacher(): bool
+    {
+        return $this->role?->slug === 'teacher';
+    }
+
+    /**
+     * Courses this user is the instructor of.
+     */
+    public function taughtCourses(): HasMany
+    {
+        return $this->hasMany(Content::class, 'instructor_id');
+    }
+
+    public function lessonReviews(): HasMany
+    {
+        return $this->hasMany(LessonReview::class);
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function initials(): string
+    {
+        return mb_strtoupper(mb_substr(trim($this->name), 0, 1));
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? asset('storage/' . ltrim($this->avatar, '/')) : null;
+    }
 }

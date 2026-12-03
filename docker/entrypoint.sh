@@ -26,6 +26,13 @@ fi
 chown -R www-data:www-data storage bootstrap/cache
 
 php artisan storage:link --no-interaction >/dev/null 2>&1 || true
+
+if [ "${AUTO_MIGRATE:-true}" = "true" ]; then
+  php artisan migrate --force --no-interaction
+fi
+if [ "${AUTO_SEED:-false}" = "true" ]; then
+  php artisan db:seed --force --no-interaction || true
+fi
 php artisan config:cache --no-interaction
 php artisan route:cache --no-interaction
 php artisan view:cache --no-interaction

@@ -26,6 +26,7 @@ class DemoContentSeeder extends Seeder
 
             $adminRole = Role::where('slug', 'admin')->firstOrFail();
             $userRole = Role::where('slug', 'user')->firstOrFail();
+            $teacherRole = Role::where('slug', 'teacher')->firstOrFail();
          $password = env('DEMO_PASSWORD');
 
 if (! is_string($password) || strlen($password) < 12) {
@@ -37,6 +38,11 @@ if (! is_string($password) || strlen($password) < 12) {
             $admin = User::updateOrCreate(
                 ['email' => config('mantiq.admin_email') ?: 'admin@mantiq.test'],
                 ['name' => 'Mantiq Admin', 'password' => $password, 'role_id' => $adminRole->id]
+            );
+
+            $teacher = User::updateOrCreate(
+                ['email' => 'teacher@mantiq.test'],
+                ['name' => 'Demo Teacher', 'password' => $password, 'role_id' => $teacherRole->id]
             );
 
             User::updateOrCreate(
@@ -58,6 +64,7 @@ if (! is_string($password) || strlen($password) < 12) {
                     $course + [
                         'category_id' => $categoryId,
                         'created_by' => $admin->id,
+                        'instructor_id' => $teacher->id,
                         'price' => 0,
                         'status' => 'published',
                         'published_at' => now(),
@@ -65,10 +72,12 @@ if (! is_string($password) || strlen($password) < 12) {
                 );
 
                 foreach ($lessons as $i => $lesson) {
-                    Lesson::updateOrCreate(
+                    $model = Lesson::updateOrCreate(
                         ['content_id' => $content->id, 'sort_order' => $i + 1],
                         $lesson
                     );
+
+                    $this->seedQuiz($model);
                 }
             }
         });
@@ -460,6 +469,64 @@ MD,
 MD,
                     ],
                 ],
+            ],
+        ];
+    }
+
+    /**
+     * Demo quiz questions (scored out of 20 in the app).
+     */
+    private function seedQuiz(Lesson $lesson): void
+    {
+        $questions = $this->quizzes()[$lesson->title] ?? null;
+
+        if (!$questions) {
+            return;
+        }
+
+        $lesson->questions()->delete();
+
+        foreach ($questions as $i => [$question, $options, $correct, $explanation]) {
+            $lesson->questions()->create([
+                'question' => $question,
+                'options' => $options,
+                'correct_index' => $correct,
+                'explanation' => $explanation,
+                'sort_order' => $i + 1,
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, array<int, array{0: string, 1: array<int, string>, 2: int, 3: string}>>
+     */
+    private function quizzes(): array
+    {
+        return [
+            'ما هو Git ولماذا نستخدمه؟' => [
+                ['ما وظيفة Git؟', ['التحكم بنسخ المشروع وتاريخ تغييراته', 'تصميم واجهات المستخدم', 'استضافة المواقع', 'تشغيل قواعد البيانات'], 0, 'Git يحفظ تاريخ المشروع كلقطات يمكن الرجوع إليها.'],
+                ['ما الفرق بين Git وGitHub؟', ['لا فرق بينهما', 'Git أداة التحكم بالنسخ وGitHub منصة تستضيف المشاريع', 'GitHub هو الأداة وGit هو الموقع', 'كلاهما محرر نصوص'], 1, 'Git هو الأداة، أما GitHub فموقع لاستضافة المشاريع والتعاون عليها.'],
+            ],
+            'الأوامر الأساسية: init وadd وcommit' => [
+                ['أي أمر يحفظ لقطة بوصف واضح؟', ['git add', 'git commit -m', 'git init', 'git status'], 1, 'commit يحفظ اللقطة، ويُكتب معه وصف مختصر لما تغيّر.'],
+                ['أي أمر يعرض التغييرات الحالية في المجلد؟', ['git status', 'git push', 'git switch', 'git init'], 0, 'git status يبيّن الملفات المعدّلة والمجهّزة.'],
+            ],
+            'الفروع والعمل مع GitHub' => [
+                ['لماذا ننشئ فرعًا لكل مهمة؟', ['لتسريع الإنترنت', 'لعزل العمل دون المساس بالفرع الرئيسي', 'لأن Git يشترط ذلك', 'لحذف الملفات القديمة'], 1, 'الفرع يعزل التجربة حتى تُراجَع وتُدمج.'],
+                ['ماذا نفتح بعد دفع الفرع لطلب المراجعة والدمج؟', ['Issue', 'Pull Request', 'Fork', 'Release'], 1, 'الـ Pull Request هو طلب المراجعة ثم الدمج في main.'],
+            ],
+            'المسارات والمتحكمات' => [
+                ['ما فائدة Route Model Binding؟', ['جلب النموذج تلقائيًا من معرّف المسار', 'تشفير كلمات المرور', 'تسريع تحميل الصور', 'إنشاء الهجرات'], 0, 'Laravel يجلب السجل المطابق للمعرّف دون كتابة استعلام.'],
+            ],
+            'المصادقة والأمان' => [
+                ['أي وسم يحمي نماذج Blade من تزوير الطلبات؟', ['@csrf', '@auth', '@include', '@yield'], 0, '@csrf يضيف رمز الحماية إلى النموذج.'],
+                ['أين تُحفظ المفاتيح السرية للتطبيق؟', ['ملف .env', 'ملف routes/web.php', 'قالب Blade', 'مجلد public'], 0, 'ملف .env لا يُرفع إلى GitHub.'],
+            ],
+            'ابدأ بالمشكلة لا بالفكرة' => [
+                ['ما أفضل بداية لأي مشروع؟', ['بناء المنتج كاملًا', 'التحقق من أن المشكلة حقيقية', 'تصميم الشعار', 'استئجار مكتب'], 1, 'المشروع الذي يحلّ مشكلة لا يهتم بها أحد يفشل مهما كان متقنًا.'],
+            ],
+            'كتابة بريد مهني فعّال' => [
+                ['ما أول ما يجب أن يظهر في البريد المهني؟', ['الغرض بشكل مباشر', 'تعريف طويل بنفسك', 'اعتذار مطوّل', 'قصة المشروع'], 0, 'السطر الأول للغرض مباشرة ليُقرأ ويُنفَّذ.'],
             ],
         ];
     }

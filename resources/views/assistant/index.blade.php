@@ -1,48 +1,37 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - ' . config('assistant.name'))
-@section('meta_description', 'تحدّث مع مرشد منطق: ترشيح دورات، تبسيط دروس، وخطوات واضحة لتقدّمك.')
-
+@section('title', __('AI Mentor'))
 @section('content')
-<div class="dashboard-page">
-    <main class="dashboard-container">
-
-        <header class="dashboard-header">
-            <h1>{{ config('assistant.name') }}</h1>
-            <a href="{{ route('dashboard') }}" class="coffee-button">Back to Dashboard</a>
-        </header>
-
-        <div style="display:grid; grid-template-columns: 260px 1fr; gap:18px; align-items:start;" class="mq-ai-layout">
-
-            <aside class="learning-course-card" style="padding:16px;">
-                <a href="{{ route('assistant.index') }}" class="learning-view-button" style="display:block;text-align:center;margin-bottom:12px;">
-                    + محادثة جديدة
-                </a>
-
-                @forelse($conversations as $c)
-                    <a href="{{ route('assistant.index', ['c' => $c->id]) }}"
-                       dir="auto"
-                       style="display:block;padding:9px 10px;border-radius:10px;text-decoration:none;color:#292333;font-size:14px;
-                              {{ $active && $active->id === $c->id ? 'background:#f5eaf5;color:#690069;font-weight:600;' : '' }}">
-                        {{ $c->title ?: 'محادثة' }}
-                    </a>
+@php
+    $lessonId = request('lesson');
+    $initial = $active ? $active->messages->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->values() : collect();
+@endphp
+<x-page-head :title="'✨ ' . __('AI Mentor')" :subtitle="__('Ask about a lesson, get explanations, or find the right course.')" />
+<div class="container-x section" style="padding-top:2rem">
+    <div class="course-layout" style="margin-top:0;grid-template-columns:260px 1fr">
+        <aside class="card card-pad">
+            <a href="{{ route('assistant.index') }}" class="btn btn-primary btn-block mb-4">＋ {{ __('New chat') }}</a>
+            <div class="stack">
+                @forelse ($conversations as $c)
+                    <div class="flex gap-2 items-center">
+                        <a href="{{ route('assistant.index', ['c' => $c->id]) }}" class="lesson-row" style="flex:1;padding:.5rem .7rem;{{ $active && $active->id === $c->id ? 'border-color:var(--brand-500);background:var(--brand-50)' : '' }}"><span class="sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $c->title ?: __('New chat') }}</span></a>
+                    </div>
                 @empty
-                    <p style="color:#898391;font-size:13px;margin:6px 4px;">لا توجد محادثات سابقة بعد.</p>
+                    <p class="muted sm">{{ __('No conversations yet.') }}</p>
                 @endforelse
-            </aside>
-
-            <section>
-                <x-assistant-widget
-                    :fullpage="true"
-                    :messages="$active ? $active->messages : []"
-                    :conversation-id="$active?->id" />
-            </section>
+            </div>
+        </aside>
+        <div class="card card-pad" x-data="mentor({ sendUrl: '{{ route('assistant.send') }}', conversationId: {{ $active?->id ?? 'null' }}, lessonId: {{ $lessonId ? (int) $lessonId : 'null' }}, messages: {{ \Illuminate\Support\Js::from($initial) }}, errorText: {{ \Illuminate\Support\Js::from(__('Something went wrong. Please try again.')) }} })">
+            <div class="chat-box" x-ref="box">
+                <div class="bubble bot" x-show="messages.length === 0">{{ __('Hi! I am your learning mentor. Ask me anything about your courses, or tell me what you want to learn and I will suggest a path.') }}</div>
+                <template x-for="(m, i) in messages" :key="i"><div class="bubble" :class="m.role === 'user' ? 'user' : 'bot'" x-text="m.content"></div></template>
+                <div class="bubble bot" x-show="busy" x-cloak>…</div>
+            </div>
+            <p class="err mt-2" x-show="error" x-text="error" x-cloak></p>
+            <form class="flex gap-2 mt-4" @submit.prevent="send()">
+                <input class="input" x-model="input" maxlength="{{ config('assistant.max_input_chars') }}" placeholder="{{ __('Type your question…') }}" :disabled="busy" required>
+                <button class="btn btn-primary" :disabled="busy">{{ __('Send') }}</button>
+            </form>
         </div>
-
-    </main>
+    </div>
 </div>
-
-<style>
-    @media (max-width: 820px) { .mq-ai-layout { grid-template-columns: 1fr !important; } }
-</style>
 @endsection

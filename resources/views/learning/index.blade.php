@@ -1,122 +1,29 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - ' . ($track === 'tech' ? 'Tech Track' : 'B2B Route'))
-
+@section('title', $track === 'tech' ? __('Tech courses') : __('Business courses'))
 @section('content')
+<x-page-head :title="$track === 'tech' ? __('Tech courses') : __('Business courses')" :subtitle="$track === 'tech' ? __('Programming, data, design and more.') : __('Management, marketing, leadership and more.')" />
+<div class="container-x section" style="padding-top:2rem" x-data="{ q: '', cat: 'all' }">
+    @php $cats = $contents->pluck('category')->filter()->unique('id')->values(); @endphp
+    <div class="flex between items-center wrap gap-3 mb-6">
+        <div class="flex wrap gap-2">
+            <button type="button" class="chip" :style="cat==='all' ? 'background:var(--brand-600);color:#fff;border-color:var(--brand-600)' : ''" @click="cat='all'">{{ __('All') }}</button>
+            @foreach ($cats as $c)
+                <button type="button" class="chip" :style="cat==={{ $c->id }} ? 'background:var(--brand-600);color:#fff;border-color:var(--brand-600)' : ''" @click="cat={{ $c->id }}">{{ $c->display_name }}</button>
+            @endforeach
+        </div>
+        <input class="input" style="max-width:260px" type="search" x-model="q" placeholder="{{ __('Filter courses…') }}">
+    </div>
 
-<div class="dashboard-page">
-
-    <main class="dashboard-container">
-
-        <!-- Header -->
-        <header class="dashboard-header">
-            <h1>
-                {{ $track === 'tech' ? 'Tech Track' : 'B2B Route' }}
-            </h1>
-
-            <a href="{{ route('dashboard') }}" class="coffee-button">
-                Back to Dashboard
-            </a>
-        </header>
-
-        <!-- Description -->
-        <p class="dashboard-description">
-            @if($track === 'tech')
-                Explore technical courses and develop your programming skills.
-            @else
-                Explore business courses and build your professional skills.
-            @endif
-        </p>
-
-        <!-- Courses -->
-        <section class="learning-courses">
-
-            <div class="learning-section-heading">
-                <h2>Available Courses</h2>
-
-                <span>
-                    {{ $contents->count() }}
-                    {{ $contents->count() === 1 ? 'Course' : 'Courses' }}
-                </span>
-            </div>
-
-            @forelse($contents as $content)
-
-                <article class="learning-course-card">
-
-                    <div class="learning-course-info">
-
-                        <h3>{{ $content->title }}</h3>
-
-                        @if($content->description)
-                            <p>{{ $content->description }}</p>
-                        @else
-                            <p>
-                                No description available for this course.
-                            </p>
-                        @endif
-
-                        <div class="learning-course-meta">
-
-                            @if($content->category)
-                                <span>
-                                    {{ $content->category->name }}
-                                </span>
-                            @endif
-
-                            @if($content->level)
-                                <span>
-                                    Level: {{ ucfirst($content->level) }}
-                                </span>
-                            @endif
-
-                            @if($content->duration_minutes)
-                                <span>
-                                    {{ $content->duration_minutes }} minutes
-                                </span>
-                            @endif
-
-                            <span>
-                                {{ $content->lessons_count }}
-                                {{ $content->lessons_count === 1 ? 'Lesson' : 'Lessons' }}
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <a
-                        href="{{ route('learning.show', $content->id) }}"
-                        class="learning-view-button"
-                    >
-                        View Course
-                    </a>
-
-                </article>
-
-            @empty
-
-                <div class="learning-empty-state">
-
-                    <h3>No Courses Available Yet</h3>
-
-                    <p>
-                        There are no published courses in this track yet.
-                        Please check back later.
-                    </p>
-
-                    <a href="{{ route('dashboard') }}" class="coffee-button">
-                        Back to Dashboard
-                    </a>
-
+    @if ($contents->isEmpty())
+        <x-empty icon="📚" :title="__('No courses yet')" :text="__('New courses are added regularly. Check back soon.')" />
+    @else
+        <div class="grid-cards">
+            @foreach ($contents as $c)
+                <div x-show="(cat==='all' || cat==={{ $c->category_id ?? 0 }}) && ({{ \Illuminate\Support\Js::from(mb_strtolower($c->title . ' ' . $c->title_ar)) }}).includes(q.toLowerCase())" x-transition.opacity>
+                    <x-course-card :content="$c" />
                 </div>
-
-            @endforelse
-
-        </section>
-
-    </main>
-
+            @endforeach
+        </div>
+    @endif
 </div>
-
 @endsection

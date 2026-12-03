@@ -151,6 +151,7 @@ class LearningController extends Controller
             'lesson' => $lesson,
             'isCompleted' => $isCompleted,
             // Completing a lesson requires full course access, not just preview.
+            'hasQuiz' => $lesson->questions()->exists(),
             'canComplete' => $contentAccess->canView($user, $lesson->content),
             'previousLesson' => $position > 0 ? $siblings[$position - 1] : null,
             'nextLesson' => $position !== false ? $siblings->get($position + 1) : null,

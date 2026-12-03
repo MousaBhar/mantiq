@@ -72,7 +72,11 @@ class ContentController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'track']);
 
+        $teachers = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'teacher'))
+            ->orderBy('name')->get(['id', 'name']);
+
         return view('admin.contents.create', compact(
+            'teachers',
             'tracks',
             'trackTypes',
             'standaloneTypes',
@@ -90,9 +94,12 @@ class ContentController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'title_ar' => ['nullable', 'string', 'max:255'],
+            'description_ar' => ['nullable', 'string'],
             'track' => ['nullable', 'in:tech,business'],
             'type' => ['required', 'string'],
             'category_id' => ['nullable', 'exists:categories,id'],
+            'instructor_id' => ['nullable', 'exists:users,id'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:draft,published,archived'],
             'is_featured' => ['nullable', 'boolean'],
@@ -188,7 +195,11 @@ class ContentController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'track']);
 
+        $teachers = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'teacher'))
+            ->orderBy('name')->get(['id', 'name']);
+
         return view('admin.contents.edit', compact(
+            'teachers',
             'content',
             'tracks',
             'trackTypes',
@@ -208,9 +219,12 @@ class ContentController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'title_ar' => ['nullable', 'string', 'max:255'],
+            'description_ar' => ['nullable', 'string'],
             'track' => ['nullable', 'in:tech,business'],
             'type' => ['required', 'string'],
             'category_id' => ['nullable', 'exists:categories,id'],
+            'instructor_id' => ['nullable', 'exists:users,id'],
             'price' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:draft,published,archived'],
             'is_featured' => ['nullable', 'boolean'],

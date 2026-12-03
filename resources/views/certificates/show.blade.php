@@ -1,46 +1,41 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - Certificate ' . $certificate->code)
-
+@section('title', __('Certificate'))
 @section('content')
-<style>
-    .cert-wrap { max-width: 900px; margin: 30px auto; padding: 0 16px; }
-    .cert {
-        background: #fff; border: 2px solid #800080; border-radius: 18px; padding: 54px 40px; text-align: center;
-        outline: 8px solid #f5eaf5; outline-offset: -18px; position: relative;
-    }
-    .cert img { margin: 0 auto 14px; }
-    .cert h1 { font-size: 34px; color: #800080; margin: 6px 0 4px; letter-spacing: 1px; }
-    .cert .name { font-size: 38px; color: #29212d; margin: 18px 0; font-weight: 700; }
-    .cert .course { font-size: 24px; color: #690069; margin: 10px 0 24px; }
-    .cert small { color: #777; display: block; margin-top: 6px; }
-    .cert-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
-    @media print {
-        .cert-actions, .mq-ai { display: none !important; }
-        body { background: #fff; }
-        .cert-wrap { margin: 0; max-width: none; }
-    }
-</style>
-
-<div class="cert-wrap">
-    <div class="cert">
-        <img src="{{ asset('images/brand/logo-mark.svg') }}" alt="Mantiq" width="64" height="64">
-        <h1>Certificate of Completion</h1>
-        <p style="color:#777;margin:0;">شهادة إتمام</p>
-
-        <p style="margin-top:30px;color:#777;">This certifies that</p>
-        <div class="name" dir="auto">{{ $certificate->user->name }}</div>
-        <p style="color:#777;">has successfully completed all lessons of</p>
-        <div class="course" dir="auto">{{ $certificate->content->title }}</div>
-
-        <small>Issued on {{ $certificate->issued_at->format('F j, Y') }}</small>
-        <small>Certificate ID: <strong>{{ $certificate->code }}</strong></small>
-        <small>Verify at {{ route('certificates.verify', $certificate->code) }}</small>
+@php $title = $certificate->display_course; @endphp
+<div class="container-x section" style="padding-top:2rem;max-width:900px">
+    <div class="flex between items-center wrap gap-3 mb-6 no-print">
+        <a class="muted sm" href="{{ route('certificates.index') }}">← {{ __('My Certificates') }}</a>
+        <div class="flex gap-2 wrap">
+            <a class="btn btn-primary" href="{{ route('certificates.pdf', [$certificate, 'lang' => 'ar']) }}">⬇ PDF — العربية</a>
+            <a class="btn btn-primary" href="{{ route('certificates.pdf', [$certificate, 'lang' => 'en']) }}">⬇ PDF — English</a>
+            <button class="btn btn-ghost" onclick="window.print()">🖨 {{ __('Print') }}</button>
+        </div>
     </div>
 
-    <div class="cert-actions">
-        <button type="button" class="learning-view-button" style="border:0;cursor:pointer;" onclick="window.print()">Print / Save as PDF</button>
-        <a href="{{ route('certificates.index') }}" class="coffee-button">Back</a>
+    <div class="cert">
+        <div class="logo" style="justify-content:center;margin-bottom:1rem"><span class="logo-mark">{{ is_rtl() ? 'م' : 'M' }}</span> {{ __('Mantiq') }}</div>
+        <h2>{{ __('Certificate of Completion') }}</h2>
+        <p class="muted mt-2">{{ __('This certificate is proudly presented to') }}</p>
+        <div class="name">{{ $certificate->recipient }}</div>
+        <p class="muted">{{ __('for successfully completing all lessons of the course') }}</p>
+        <div class="course mt-2">{{ $title }}</div>
+        <div class="cert-foot">
+            <div>
+                <div class="muted sm">{{ __('Issued on') }}</div>
+                <div class="bold">{{ $certificate->issued_at?->translatedFormat('j F Y') }}</div>
+                <div class="muted sm mt-3">{{ __('Certificate code') }}</div>
+                <span class="code-box">{{ $certificate->code }}</span>
+            </div>
+            <div class="center">
+                <div class="qr" style="background:#fff;padding:6px;border:1px solid #e8c96a;border-radius:10px">{!! \App\Support\Qr::svg($certificate->verifyUrl(), 120, 0) !!}</div>
+                <div class="muted sm mt-1">{{ __('Scan to verify') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-pad mt-6 no-print">
+        <b>{{ __('Verification link') }}</b>
+        <div class="flex gap-2 mt-2 wrap"><input class="input" style="flex:1;min-width:220px;direction:ltr" readonly value="{{ $certificate->verifyUrl() }}" onclick="this.select()"><button class="btn btn-ghost" data-copy="{{ $certificate->verifyUrl() }}" data-copied="✓">{{ __('Copy') }}</button></div>
     </div>
 </div>
 @endsection

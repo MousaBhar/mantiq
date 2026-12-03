@@ -20,6 +20,13 @@ class VideoEmbed
         $path = $parts['path'] ?? '';
         parse_str($parts['query'] ?? '', $query);
 
+        // Playlist: https://www.youtube.com/playlist?list=PL...
+        if (in_array($host, ['youtube.com', 'youtube-nocookie.com'], true)
+            && str_starts_with($path, '/playlist')
+            && preg_match('/^[A-Za-z0-9_-]{10,60}$/', (string) ($query['list'] ?? ''))) {
+            return 'https://www.youtube-nocookie.com/embed/videoseries?list=' . $query['list'] . '&rel=0';
+        }
+
         if ($host === 'youtu.be') {
             $id = trim($path, '/');
         } elseif (in_array($host, ['youtube.com', 'youtube-nocookie.com'], true)) {

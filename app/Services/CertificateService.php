@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Certificate;
 use App\Models\Content;
 use App\Models\User;
+use App\Notifications\CertificateEarned;
 use Illuminate\Support\Str;
 
 class CertificateService
@@ -30,10 +31,17 @@ class CertificateService
             return null;
         }
 
-        return Certificate::firstOrCreate(
+        $certificate = Certificate::firstOrCreate(
             ['user_id' => $user->id, 'content_id' => $content->id],
-            ['code' => $this->newCode(), 'issued_at' => now()]
+            ['code' => $this->newCode(), 'issued_at' => now(), 'recipient_name' => $user->name, 'course_title' => $content->title]
         );
+
+        if ($certificate->wasRecentlyCreated) {
+            $certificate->setRelation('content', $content);
+            $user->notify(new CertificateEarned($certificate));
+        }
+
+        return $certificate;
     }
 
     private function newCode(): string

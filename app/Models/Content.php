@@ -14,8 +14,11 @@ class Content extends Model
         'track',
         'category_id',
         'created_by',
+        'instructor_id',
         'title',
+        'title_ar',
         'description',
+        'description_ar',
         'cover',
         'price',
         'status',
@@ -81,5 +84,50 @@ class Content extends Model
     public function courseEnrollments(): HasMany
     {
         return $this->hasMany(CourseEnrollment::class);
+    }
+
+    /**
+     * The teacher responsible for this course.
+     */
+    public function instructor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(CourseInvitation::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /** Title in the current UI language (falls back to the default title). */
+    public function getDisplayTitleAttribute(): string
+    {
+        return localized($this->title, $this->title_ar);
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return localized($this->description, $this->description_ar);
+    }
+
+    public function getCoverUrlAttribute(): ?string
+    {
+        if (blank($this->cover)) {
+            return null;
+        }
+
+        return preg_match('#^https?://#i', $this->cover)
+            ? $this->cover
+            : asset('storage/' . ltrim($this->cover, '/'));
+    }
+
+    public function getIsFreeAttribute(): bool
+    {
+        return (float) $this->price <= 0;
     }
 }

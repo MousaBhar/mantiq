@@ -11,7 +11,7 @@ class RoleMiddleware
     public function handle(
         Request $request,
         Closure $next,
-        string $role
+        string ...$roles
     ): Response {
 
         // Check if the user is authenticated
@@ -27,7 +27,7 @@ class RoleMiddleware
         }
 
         // Check if the user has the required role
-        if ($user->role->slug !== $role) {
+        if (! in_array($user->role->slug, $roles, true)) {
             abort(403, 'You are not authorized to access this resource.');
         }
 

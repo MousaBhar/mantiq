@@ -34,6 +34,15 @@ class RoleSeeder extends Seeder
                 ]
             );
 
+            // Teachers manage their own courses, students and invitations.
+            Role::updateOrCreate(
+                ['slug' => 'teacher'],
+                [
+                    'name' => 'Teacher',
+                    'description' => 'Manages assigned courses, students and invitations.',
+                ]
+            );
+
             // Assign the Admin role to the configured admin account.
             $adminEmail = config('mantiq.admin_email');
 

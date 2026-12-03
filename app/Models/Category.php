@@ -29,4 +29,9 @@ class Category extends Model
             'sort_order' => 'integer',
         ];
     }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return localized($this->name, $this->name_ar);
+    }
 }

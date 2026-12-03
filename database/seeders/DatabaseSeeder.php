@@ -19,6 +19,10 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
         ]);
 
+        if (config('mantiq.seed_catalog', true)) {
+            $this->call(CatalogSeeder::class);
+        }
+
         if (config('mantiq.seed_demo')) {
             $this->call(DemoContentSeeder::class);
         }

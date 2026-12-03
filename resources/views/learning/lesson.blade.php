@@ -1,153 +1,78 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - ' . $lesson->title)
-@section('meta_description', \Illuminate\Support\Str::limit($lesson->description ?: $lesson->title, 150))
-@section('assistant-lesson', $lesson->id)
-
+@section('title', $lesson->display_title)
 @section('content')
+@php $embed = $lesson->embed_url; $content = $lesson->content; @endphp
+<div class="container-x" style="padding-top:1.5rem">
+    <div class="crumbs" style="color:var(--muted)">
+        <a href="{{ route('home') }}">{{ __('Home') }}</a> /
+        <a href="{{ route('learning.show', $content) }}" style="color:var(--brand-600)">{{ $content->display_title }}</a>
+        @if ($lessonNumber) / <span>{{ __('Lesson') }} {{ $lessonNumber }}/{{ $lessonTotal }}</span>@endif
+    </div>
 
-<style>
-    .lesson-video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #1c1524; box-shadow: 0 10px 30px rgba(41,35,51,.15); }
-    .lesson-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .lesson-body { line-height: 1.9; font-size: 16.5px; color: #292333; }
-    .lesson-body h1, .lesson-body h2, .lesson-body h3 { color: #29212d; margin: 1.4em 0 .5em; }
-    .lesson-body h2 { font-size: 22px; } .lesson-body h3 { font-size: 18px; }
-    .lesson-body p { margin: .7em 0; }
-    .lesson-body ul, .lesson-body ol { margin: .7em 0; padding-inline-start: 1.5em; list-style: revert; }
-    .lesson-body code { background: #f5eaf5; color: #690069; padding: 2px 6px; border-radius: 6px; font-size: .92em; }
-    .lesson-body pre { background: #1c1524; color: #f3e8f3; padding: 16px; border-radius: 12px; overflow-x: auto; direction: ltr; text-align: left; }
-    .lesson-body pre code { background: none; color: inherit; padding: 0; }
-    .lesson-body blockquote { border-inline-start: 4px solid #800080; margin: 1em 0; padding: .3em 1em; background: #faf5fa; border-radius: 8px; }
-    .lesson-body a { color: #800080; text-decoration: underline; }
-    .lesson-badge { display: inline-block; background: #f5eaf5; color: #800080; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
-    .lesson-pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-</style>
+    <div class="flex between items-center wrap gap-3 mb-4">
+        <h1 style="font-size:1.8rem;font-weight:800;line-height:1.35">{{ $lesson->display_title }}</h1>
+        @if ($isCompleted)<span class="badge badge-ok" style="font-size:.9rem">✓ {{ __('Completed') }}</span>@endif
+    </div>
 
-<div class="dashboard-page">
-
-    <main class="dashboard-container">
-
-        <header class="dashboard-header">
-            <h1>Lesson Details</h1>
-            <a href="{{ route('learning.show', $lesson->content_id) }}" class="coffee-button">Back to Course</a>
-        </header>
-
-        @if(session('success'))
-            <div class="learning-course-card" style="margin-bottom: 20px;">
-                <div class="learning-course-info">
-                    <p style="color: green; margin: 0;">{{ session('success') }}</p>
+    <div class="course-layout" style="margin-top:0;grid-template-columns:1fr 320px">
+        <div class="stack" style="min-width:0">
+            @if ($embed)
+                <div class="player">
+                    <iframe src="{{ $embed }}" title="{{ $lesson->display_title }}" loading="lazy"
+                            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 </div>
+                @if ($lesson->video_url)
+                    <p class="muted sm">{{ __("Video not playing?") }} <a href="{{ $lesson->video_url }}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-600);text-decoration:underline">{{ __('Watch it on the original site') }} ↗</a></p>
+                @endif
+            @endif
+
+            @if ($lesson->display_description)
+                <div class="card card-pad"><div class="prose">{!! nl2br(e($lesson->display_description)) !!}</div></div>
+            @endif
+            @if ($lesson->body_html)
+                <div class="card card-pad"><div class="prose">{!! $lesson->body_html !!}</div></div>
+            @endif
+            @if (! $embed && ! $lesson->body_html && ! $lesson->display_description)
+                <x-empty icon="📝" :title="__('Lesson content is coming soon')" />
+            @endif
+
+            <div class="flex between wrap gap-3">
+                @if ($previousLesson)<a class="btn btn-ghost" href="{{ route('learning.lessons.show', $previousLesson) }}">{{ is_rtl() ? '→' : '←' }} {{ __('Previous') }}</a>@else<span></span>@endif
+                @if ($nextLesson)<a class="btn btn-ghost" href="{{ route('learning.lessons.show', $nextLesson) }}">{{ __('Next') }} {{ is_rtl() ? '←' : '→' }}</a>@endif
             </div>
-        @endif
+        </div>
 
-        <section class="learning-courses">
-            <article class="learning-course-card">
-                <div class="learning-course-info">
-
-                    <h2>{{ $lesson->title }}</h2>
-
-                    <p>{{ $lesson->description ?: 'No description available for this lesson.' }}</p>
-
-                    <div class="learning-course-meta">
-                        <span>Lesson {{ $lessonNumber ?? $lesson->sort_order }} of {{ $lessonTotal }}</span>
-                        @if($lesson->duration_minutes)
-                            <span>Duration: {{ $lesson->duration_minutes }} minutes</span>
-                        @endif
-                        @if($lesson->is_preview)
-                            <span class="lesson-badge">Free preview</span>
-                        @endif
-                    </div>
-
-                    <div style="margin-top: 20px;">
-                        @if($isCompleted)
-                            <span style="color: green; font-weight: bold;">✓ Lesson Completed</span>
-                        @else
-                            <span style="color: #b7791f; font-weight: bold;">Not Completed Yet</span>
-                        @endif
-                    </div>
-
-                    @if(!$isCompleted && $canComplete)
-                        <form action="{{ route('learning.lessons.complete', $lesson) }}" method="POST" style="margin-top: 20px;">
-                            @csrf
-                            <button type="submit" class="learning-view-button">Mark as Complete</button>
+        <aside class="stack">
+            <div class="card card-pad stack">
+                @if ($canComplete)
+                    @unless ($isCompleted)
+                        <form method="POST" action="{{ route('learning.lessons.complete', $lesson) }}">@csrf
+                            <button class="btn btn-primary btn-lg btn-block" type="submit">✓ {{ __('Mark as completed') }}</button>
                         </form>
-                    @elseif(!$canComplete)
-                        <p style="margin-top: 16px; color: #777; font-size: 14px;">
-                            This is a free preview. Enroll in the course to track your progress.
-                        </p>
-                    @endif
-
-                </div>
-            </article>
-        </section>
-
-        {{-- Video --}}
-        @if($lesson->embed_url)
-            <section class="learning-courses">
-                <div class="lesson-video">
-                    <iframe src="{{ $lesson->embed_url }}"
-                            title="{{ $lesson->title }}"
-                            loading="lazy"
-                            allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture; fullscreen"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
-                </div>
-            </section>
-        @endif
-
-        {{-- Written content --}}
-        @if($lesson->body_html)
-            <section class="learning-courses">
-                <article class="learning-course-card">
-                    <div class="learning-course-info lesson-body" dir="auto">
-                        {!! $lesson->body_html !!}
-                    </div>
-                </article>
-            </section>
-        @endif
-
-        {{-- External material --}}
-        @if($lesson->media_url)
-            <section class="learning-courses">
-                <div class="learning-course-card">
-                    <div class="learning-course-info">
-                        <h3>Extra Material</h3>
-                        <p>Open the supporting resource for this lesson.</p>
-                        <a href="{{ $lesson->media_url }}" target="_blank" rel="noopener noreferrer" class="learning-view-button">
-                            Open Lesson Material
-                        </a>
-                    </div>
-                </div>
-            </section>
-        @endif
-
-        @if(!$lesson->embed_url && !$lesson->body_html && !$lesson->media_url)
-            <div class="learning-empty-state">
-                <h3>No Media Available</h3>
-                <p>Learning materials for this lesson have not been added yet. Please check back later.</p>
+                    @else
+                        <div class="alert alert-ok" style="margin:0">✓ {{ __('You completed this lesson.') }}</div>
+                    @endunless
+                @else
+                    <div class="alert alert-info" style="margin:0">🔒 {{ __('This is a free preview. Enroll to unlock the full course.') }}</div>
+                    <a href="{{ route('learning.show', $content) }}" class="btn btn-primary btn-block">{{ __('View course') }}</a>
+                @endif
+                @if ($hasQuiz)
+                    <a href="{{ route('quiz.show', $lesson) }}" class="btn btn-accent btn-block">🧠 {{ __('Take the quiz') }}</a>
+                @endif
+                <a href="{{ route('assistant.index', ['lesson' => $lesson->id]) }}" class="btn btn-ghost btn-block">✨ {{ __('Ask the AI mentor') }}</a>
             </div>
-        @endif
-
-        {{-- Previous / next --}}
-        <div class="lesson-pager">
-            @if($previousLesson)
-                <a href="{{ route('learning.lessons.show', $previousLesson->id) }}" class="coffee-button">← {{ \Illuminate\Support\Str::limit($previousLesson->title, 32) }}</a>
-            @else
-                <span></span>
-            @endif
-
-            @if($nextLesson)
-                <a href="{{ route('learning.lessons.show', $nextLesson->id) }}" class="coffee-button">{{ \Illuminate\Support\Str::limit($nextLesson->title, 32) }} →</a>
-            @endif
-        </div>
-
-        <div class="learning-back-action">
-            <a href="{{ route('learning.show', $lesson->content_id) }}" class="coffee-button">Back to Course</a>
-            <a href="{{ route('dashboard') }}" class="coffee-button">Back to Dashboard</a>
-        </div>
-
-    </main>
-
+            <div class="card card-pad">
+                <b class="mb-2" style="display:block">{{ __('Course content') }}</b>
+                <div class="stack">
+                    @foreach ($content->lessons()->orderBy('sort_order')->get() as $i => $l)
+                        <a href="{{ route('learning.lessons.show', $l) }}" class="lesson-row {{ $l->id === $lesson->id ? '' : '' }}" style="{{ $l->id === $lesson->id ? 'border-color:var(--brand-500);background:var(--brand-50)' : '' }}">
+                            <span class="lesson-num">{{ $i + 1 }}</span><span class="sm bold">{{ $l->display_title }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
-
 @endsection

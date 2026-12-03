@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lesson;
 use App\Services\CertificateService;
 use App\Services\ContentAccess;
+use App\Services\ReviewScheduler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -17,7 +18,8 @@ class LessonProgressController extends Controller
         Request $request,
         Lesson $lesson,
         ContentAccess $contentAccess,
-        CertificateService $certificates
+        CertificateService $certificates,
+        ReviewScheduler $reviews
     ): RedirectResponse {
         $user = $request->user();
 
@@ -45,6 +47,9 @@ class LessonProgressController extends Controller
             $progress->completed_at = now();
             $progress->save();
         }
+
+        // The lesson will come back for spaced review.
+        $reviews->schedule($user, $lesson);
 
         $certificate = $certificates->issueIfCompleted($user, $lesson->content);
 

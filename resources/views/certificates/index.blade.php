@@ -1,33 +1,27 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - My Certificates')
-
+@section('title', __('My Certificates'))
 @section('content')
-<div class="dashboard-page">
-    <main class="dashboard-container">
-        <header class="dashboard-header">
-            <h1>My Certificates</h1>
-            <a href="{{ route('dashboard') }}" class="coffee-button">Back to Dashboard</a>
-        </header>
-
-        @forelse($certificates as $certificate)
-            <article class="learning-course-card" style="margin-bottom:14px;">
-                <div class="learning-course-info" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                    <div>
-                        <h3 dir="auto" style="margin:0 0 6px;">{{ $certificate->content->title }}</h3>
-                        <small style="color:#777;">
-                            Issued {{ $certificate->issued_at->format('M j, Y') }} · {{ $certificate->code }}
-                        </small>
+<x-page-head :title="__('My Certificates')" :subtitle="__('Download them as PDF — each one carries a QR code anyone can scan to verify.')" />
+<div class="container-x section" style="padding-top:2rem">
+    @if ($certificates->isEmpty())
+        <x-empty icon="🎓" :title="__('No certificates yet')" :text="__('Finish every lesson of a course and your certificate is issued automatically.')">
+            <a class="btn btn-primary" href="{{ route('dashboard') }}">{{ __('My learning') }}</a>
+        </x-empty>
+    @else
+        <div class="grid-cards">
+            @foreach ($certificates as $c)
+                <div class="card card-pad" style="background:linear-gradient(135deg,#fffdf7,#fff);border-color:#e8c96a">
+                    <div style="font-size:2.2rem">🎓</div>
+                    <div class="bold mt-2" style="font-size:1.15rem">{{ $c->display_course }}</div>
+                    <div class="muted sm mt-1">{{ __('Issued on') }} {{ $c->issued_at?->translatedFormat('j F Y') }}</div>
+                    <div class="mt-3"><span class="code-box">{{ $c->code }}</span></div>
+                    <div class="flex gap-2 wrap mt-4">
+                        <a class="btn btn-primary btn-sm" href="{{ route('certificates.show', $c) }}">{{ __('View') }}</a>
+                        <a class="btn btn-ghost btn-sm" href="{{ route('certificates.pdf', $c) }}">⬇ PDF</a>
                     </div>
-                    <a href="{{ route('certificates.show', $certificate) }}" class="learning-view-button">View</a>
                 </div>
-            </article>
-        @empty
-            <div class="learning-empty-state">
-                <h3>No certificates yet</h3>
-                <p>Complete every lesson of a course and your certificate appears here automatically.</p>
-            </div>
-        @endforelse
-    </main>
+            @endforeach
+        </div>
+    @endif
 </div>
 @endsection

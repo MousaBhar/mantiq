@@ -13,7 +13,6 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
 /public/hot
 /public/storage
 /storage/*.key
@@ -22,10 +21,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-/routes.zip
-/project-structure.txt
 
-# Local temporary and backup files
-/dockerignore
-/resources/views/admin/dashboard.blade.php.backup
-/e\ exec\ app\ php\ artisan\ migrate\ --seed\ --force
+.env
+/database/database.sqlite

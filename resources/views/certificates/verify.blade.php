@@ -1,29 +1,26 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - Verify Certificate')
-@section('meta_description', 'تحقّق من صحة شهادة صادرة عن منصة منطق.')
-
+@section('title', __('Certificate verification'))
 @section('content')
-<main class="dashboard-container" style="max-width:640px;margin:60px auto;text-align:center;">
-    <img src="{{ asset('images/brand/logo-mark.svg') }}" alt="Mantiq" width="64" height="64" style="margin:0 auto 14px;">
-    <h1 style="color:#29212d;">Certificate verification</h1>
-
-    @if($certificate)
-        <div class="learning-course-card" style="margin-top:22px;">
-            <div class="learning-course-info">
-                <p style="color:green;font-weight:700;font-size:18px;margin:0 0 12px;">✓ Valid certificate</p>
-                <p dir="auto" style="margin:4px 0;"><strong>{{ $certificate->user->name }}</strong></p>
-                <p dir="auto" style="margin:4px 0;">{{ $certificate->content->title }}</p>
-                <small style="color:#777;">Issued {{ $certificate->issued_at->format('F j, Y') }} · {{ $certificate->code }}</small>
+<x-page-head :title="__('Certificate verification')" />
+<div class="container-x container-narrow section" style="padding-top:2rem">
+    @if ($certificate)
+        <div class="card card-pad center" style="border-color:var(--ok)">
+            <div style="font-size:3.5rem">✅</div>
+            <h2 class="bold" style="font-size:1.6rem;color:var(--ok)">{{ __('This certificate is valid') }}</h2>
+            <div class="stack mt-6" style="text-align:start;max-width:420px;margin-inline:auto">
+                <div class="flex between gap-4"><span class="muted">{{ __('Awarded to') }}</span><b>{{ $certificate->recipient }}</b></div>
+                <div class="flex between gap-4"><span class="muted">{{ __('Course') }}</span><b>{{ $certificate->display_course }}</b></div>
+                <div class="flex between gap-4"><span class="muted">{{ __('Issued on') }}</span><b>{{ $certificate->issued_at?->translatedFormat('j F Y') }}</b></div>
+                <div class="flex between gap-4"><span class="muted">{{ __('Certificate code') }}</span><span class="code-box">{{ $certificate->code }}</span></div>
             </div>
         </div>
     @else
-        <div class="learning-course-card" style="margin-top:22px;">
-            <div class="learning-course-info">
-                <p style="color:#b42318;font-weight:700;margin:0 0 8px;">✗ Certificate not found</p>
-                <small style="color:#777;">No certificate matches the code “{{ \Illuminate\Support\Str::limit($code, 40) }}”.</small>
-            </div>
+        <div class="card card-pad center" style="border-color:var(--bad)">
+            <div style="font-size:3.5rem">❌</div>
+            <h2 class="bold" style="font-size:1.5rem;color:var(--bad)">{{ __('Certificate not found') }}</h2>
+            <p class="muted mt-2">{{ __('We could not find a certificate with this code. Check the code and try again.') }}</p>
+            <a href="{{ route('certificates.lookup') }}" class="btn btn-primary mt-4">{{ __('Try another code') }}</a>
         </div>
     @endif
-</main>
+</div>
 @endsection

@@ -13,8 +13,11 @@ class Lesson extends Model
     protected $fillable = [
         'content_id',
         'title',
+        'title_ar',
         'description',
+        'description_ar',
         'body',
+        'body_ar',
         'sort_order',
         'media_url',
         'video_url',
@@ -31,6 +34,11 @@ class Lesson extends Model
         ];
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(LessonQuestion::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     /**
      * Embeddable player URL for the lesson video (YouTube / Vimeo only).
      */
@@ -44,11 +52,13 @@ class Lesson extends Model
      */
     public function getBodyHtmlAttribute(): ?string
     {
-        if (blank($this->body)) {
+        $body = localized($this->body, $this->body_ar);
+
+        if (blank($body)) {
             return null;
         }
 
-        return Str::markdown($this->body, [
+        return Str::markdown($body, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
         ]);
@@ -68,5 +78,15 @@ class Lesson extends Model
     public function progressRecords(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    public function getDisplayTitleAttribute(): string
+    {
+        return localized($this->title, $this->title_ar);
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return localized($this->description, $this->description_ar);
     }
 }

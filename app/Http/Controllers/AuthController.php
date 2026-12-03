@@ -50,7 +50,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 
     public function login(Request $request)
@@ -72,17 +72,23 @@ class AuthController extends Controller
                 return redirect('/admin');
             }
 
-            return redirect('/dashboard');
+            if ($user->role && $user->role->slug === 'teacher') {
+                return redirect()->intended(route('teacher.index'));
+            }
+
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
-            'email' => 'The email or password is incorrect.',
+            'email' => __('The email or password is incorrect.'),
         ])->onlyInput('email');
     }
 
     // Redirect user to Google
     public function redirectToGoogle()
     {
+        abort_unless(config('services.google.client_id'), 404);
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -95,14 +101,14 @@ class AuthController extends Controller
             if (!$googleUser->getEmail()) {
                 return redirect()->route('login')
                     ->withErrors([
-                        'email' => 'Google did not provide an email address.',
+                        'email' => __('Google did not provide an email address.'),
                     ]);
             }
 
             if (!($googleUser->user['email_verified'] ?? false)) {
                 return redirect()->route('login')
                     ->withErrors([
-                        'email' => 'Your Google email address is not verified.',
+                        'email' => __('Your Google email address is not verified.'),
                     ]);
             }
 
@@ -140,7 +146,7 @@ class AuthController extends Controller
 
             return redirect()->route('login')
                 ->withErrors([
-                    'email' => 'Google login failed. Please try again.',
+                    'email' => __('Google login failed. Please try again.'),
                 ]);
         }
     }

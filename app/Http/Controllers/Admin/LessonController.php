@@ -53,7 +53,10 @@ class LessonController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'title_ar' => ['nullable', 'string', 'max:255'],
+            'description_ar' => ['nullable', 'string'],
             'body' => ['nullable', 'string', 'max:50000'],
+            'body_ar' => ['nullable', 'string', 'max:50000'],
             'media_url' => ['nullable', 'url', 'max:255'],
             'video_url' => ['nullable', 'url', 'max:255'],
             'is_preview' => ['sometimes', 'boolean'],
@@ -116,7 +119,10 @@ class LessonController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'title_ar' => ['nullable', 'string', 'max:255'],
+            'description_ar' => ['nullable', 'string'],
             'body' => ['nullable', 'string', 'max:50000'],
+            'body_ar' => ['nullable', 'string', 'max:50000'],
             'media_url' => ['nullable', 'url', 'max:255'],
             'video_url' => ['nullable', 'url', 'max:255'],
             'is_preview' => ['sometimes', 'boolean'],

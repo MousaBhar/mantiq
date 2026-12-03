@@ -1,223 +1,46 @@
 @extends('layouts.app')
-
-@section('title', 'Mantiq - Your Learning Space')
-
+@section('title', __('My learning'))
 @section('content')
-@php
-    $firstName = explode(' ', trim($user->name))[0] ?? $user->name;
-    $userInitial = strtoupper(mb_substr($user->name, 0, 1));
-@endphp
+<x-page-head :title="__('Welcome back') . ', ' . strtok($user->name, ' ')" :subtitle="__('Pick up where you left off.')" />
+<div class="container-x" style="margin-top:-1.6rem;position:relative;z-index:2">
+    <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <a href="{{ route('certificates.index') }}" class="card card-pad card-hover"><div class="feature-ico" style="margin-bottom:.5rem">🎓</div><b style="font-size:1.8rem">{{ $certificatesCount }}</b><div class="muted">{{ __('My Certificates') }}</div></a>
+        <a href="{{ route('review.index') }}" class="card card-pad card-hover"><div class="feature-ico" style="margin-bottom:.5rem">🔁</div><b style="font-size:1.8rem">{{ $reviewsDue }}</b><div class="muted">{{ __('Reviews due today') }}</div></a>
+        <a href="{{ route('notifications.index') }}" class="card card-pad card-hover"><div class="feature-ico" style="margin-bottom:.5rem">🔔</div><b style="font-size:1.8rem">{{ $unreadNotifications }}</b><div class="muted">{{ __('Unread notifications') }}</div></a>
+        <a href="{{ route('assistant.index') }}" class="card card-pad card-hover"><div class="feature-ico" style="margin-bottom:.5rem">✨</div><b style="font-size:1.1rem;display:block;margin-top:.4rem">{{ __('AI Mentor') }}</b><div class="muted">{{ __('Ask about any lesson or get a course recommendation.') }}</div></a>
+    </div>
 
-<div class="learner-dashboard">
-    <header class="learner-topbar">
-        <a class="learner-brand" href="{{ route('dashboard') }}" aria-label="Mantiq home">
-            <span class="learner-brand-mark">M</span>
-            <span>Mantiq</span>
-        </a>
-
-        <div class="learner-topbar-actions">
-            <a class="learner-mentor-link" href="{{ route('assistant.index') }}">
-                <span aria-hidden="true">✦</span>
-                <span>Learning mentor</span>
-            </a>
-
-            <div class="learner-user-chip">
-                <span class="learner-avatar" aria-hidden="true">{{ $userInitial }}</span>
-                <span class="learner-user-name">{{ $user->name }}</span>
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST" class="learner-logout-form">
-                @csrf
-                <button type="submit" class="learner-logout" aria-label="Log out">Log out</button>
-            </form>
-        </div>
-    </header>
-
-    <main class="learner-main">
-        <section class="learner-hero">
-            <div class="learner-hero-copy">
-                <span class="learner-eyebrow">YOUR LEARNING SPACE</span>
-                <h1>Welcome back, {{ $firstName }}<span aria-hidden="true">.</span></h1>
-                <p>Keep building your skills, explore new ideas, and take the next step in your learning journey.</p>
-                <a class="learner-primary-button" href="#learning-paths">
-                    Explore learning paths <span aria-hidden="true">→</span>
-                </a>
-            </div>
-
-            <div class="learner-hero-art" aria-hidden="true">
-                <div class="learner-art-ring learner-art-ring-one"></div>
-                <div class="learner-art-ring learner-art-ring-two"></div>
-                <div class="learner-art-core">M</div>
-                <span class="learner-art-star learner-art-star-one">✦</span>
-                <span class="learner-art-star learner-art-star-two">✧</span>
-                <span class="learner-art-label">LEARN · GROW · BUILD</span>
-            </div>
-        </section>
-
-        <form class="learner-search" action="{{ route('search') }}" method="GET" role="search">
-            <span class="learner-search-icon" aria-hidden="true">⌕</span>
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search courses, lessons, and resources…" aria-label="Search learning resources">
-            <button type="submit">Search</button>
-        </form>
-
-        @include('dashboard.partials.continue')
-
-        <section class="learner-section" aria-labelledby="learning-overview-title">
-            <div class="learner-section-heading">
-                <div>
-                    <span class="learner-section-kicker">AT A GLANCE</span>
-                    <h2 id="learning-overview-title">Your learning overview</h2>
-                    <p>Explore the resources available across Mantiq.</p>
-                </div>
-            </div>
-
-            <div class="learner-stats-grid">
-                <article class="learner-stat-card">
-                    <span class="learner-stat-icon learner-stat-icon-tech">
-                        <img src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
-                    </span>
-                    <span class="learner-stat-value">{{ $techContents->count() }}</span>
-                    <span class="learner-stat-label">Tech resources</span>
-                </article>
-
-                <article class="learner-stat-card">
-                    <span class="learner-stat-icon learner-stat-icon-business">
-                        <img src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
-                    </span>
-                    <span class="learner-stat-value">{{ $businessContents->count() }}</span>
-                    <span class="learner-stat-label">Business resources</span>
-                </article>
-
-                <article class="learner-stat-card">
-                    <span class="learner-stat-icon learner-stat-icon-podcast">
-                        <img src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
-                    </span>
-                    <span class="learner-stat-value">{{ $podcasts->count() }}</span>
-                    <span class="learner-stat-label">Podcast episodes</span>
-                </article>
-            </div>
-        </section>
-
-        <section class="learner-section" id="learning-paths" aria-labelledby="learning-paths-title">
-            <div class="learner-section-heading learner-section-heading-row">
-                <div>
-                    <span class="learner-section-kicker">FIND YOUR NEXT STEP</span>
-                    <h2 id="learning-paths-title">Explore learning paths</h2>
-                    <p>Choose an area and start learning at your own pace.</p>
-                </div>
-            </div>
-
-            <div class="learner-path-grid">
-                <article class="learner-path-card learner-path-tech">
-                    <div class="learner-path-topline">
-                        <span class="learner-path-icon">
-                            <img src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
-                        </span>
-                        <span class="learner-path-count">{{ $techContents->count() }} resources</span>
-                    </div>
-                    <h3>Tech Track</h3>
-                    <p>Build practical technology skills through technical courses, lessons, and learning resources.</p>
-                    <a href="{{ route('learning.index', ['track' => 'tech']) }}" class="learner-path-link">
-                        Explore Tech Track <span aria-hidden="true">→</span>
+    <section class="section" style="padding-top:2.5rem">
+        <div class="section-head"><div><h2>{{ __('Continue Learning') }}</h2></div></div>
+        @if ($continueLearning->isEmpty())
+            <x-empty icon="🚀" :title="__('You have not enrolled in any course yet')" :text="__('Browse the catalog and start your first course.')">
+                <a class="btn btn-primary" href="{{ route('learning.index', 'tech') }}">{{ __('Browse courses') }}</a>
+            </x-empty>
+        @else
+            <div class="grid-cards">
+                @foreach ($continueLearning as $row)
+                    <a href="{{ route('learning.show', $row->content) }}" class="card card-hover card-pad">
+                        <div class="flex between items-center mb-2"><span class="badge">{{ $row->percent }}%</span><span class="muted sm">{{ $row->done }}/{{ $row->total }} {{ __('lessons') }}</span></div>
+                        <div class="bold" style="font-size:1.1rem">{{ $row->content->display_title }}</div>
+                        <div class="progress mt-3"><span style="width:{{ $row->percent }}%"></span></div>
+                        <span class="btn btn-primary btn-sm mt-4">{{ $row->percent >= 100 ? __('Review course') : __('Continue') }}</span>
                     </a>
-                </article>
-
-                <article class="learner-path-card learner-path-business">
-                    <div class="learner-path-topline">
-                        <span class="learner-path-icon">
-                            <img src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
-                        </span>
-                        <span class="learner-path-count">{{ $businessContents->count() }} resources</span>
-                    </div>
-                    <h3>B2B Route</h3>
-                    <p>Develop business knowledge, professional skills, and an entrepreneurial mindset.</p>
-                    <a href="{{ route('learning.index', ['track' => 'business']) }}" class="learner-path-link">
-                        Explore B2B Route <span aria-hidden="true">→</span>
-                    </a>
-                </article>
-
-                <article class="learner-path-card learner-path-podcast">
-                    <div class="learner-path-topline">
-                        <span class="learner-path-icon">
-                            <img src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
-                        </span>
-                        <span class="learner-path-count">{{ $podcasts->count() }} episodes</span>
-                    </div>
-                    <h3>BuildCast</h3>
-                    <p>Discover conversations, useful perspectives, and ideas through the podcast library.</p>
-                    <a href="{{ route('learning.podcasts') }}" class="learner-path-link">
-                        Explore podcasts <span aria-hidden="true">→</span>
-                    </a>
-                </article>
+                @endforeach
             </div>
-        </section>
+        @endif
+    </section>
 
-        <section class="learner-section" aria-labelledby="learner-tools-title">
-            <div class="learner-section-heading">
-                <div>
-                    <span class="learner-section-kicker">HERE TO SUPPORT YOU</span>
-                    <h2 id="learner-tools-title">Your learning tools</h2>
-                    <p>Get help when you need it and keep track of your achievements.</p>
-                </div>
-            </div>
+    @if ($isTeacher)
+        <section class="section" style="padding-top:2rem"><div class="card card-pad flex between items-center wrap gap-3"><div><b>🧑‍🏫 {{ __('Teacher area') }}</b><div class="muted">{{ __('Students, progress and invitations.') }}</div></div><a href="{{ route('teacher.index') }}" class="btn btn-ghost">{{ __('Open') }}</a></div></section>
+    @endif
 
-            <div class="learner-tools-grid">
-                <a href="{{ route('assistant.index') }}" class="learner-tool-card">
-                    <span class="learner-tool-icon">✦</span>
-                    <span class="learner-tool-copy">
-                        <strong>AI Learning Mentor</strong>
-                        <small>Ask questions and get help with lessons or learning resources.</small>
-                    </span>
-                    <span class="learner-tool-arrow" aria-hidden="true">→</span>
-                </a>
-
-                <a href="{{ route('certificates.index') }}" class="learner-tool-card">
-                    <span class="learner-tool-icon learner-tool-icon-certificate">♧</span>
-                    <span class="learner-tool-copy">
-                        <strong>My Certificates</strong>
-                        <small>View your earned certificates and completed learning milestones.</small>
-                    </span>
-                    <span class="learner-tool-count">{{ $certificatesCount }}</span>
-                </a>
-            </div>
-        </section>
-
-        <section class="learner-about" id="about-mantiq">
-            <div>
-                <span class="learner-section-kicker">ABOUT THE PLATFORM</span>
-                <h2>Learning that moves you forward.</h2>
-                <p>Mantiq brings technical and business learning resources together to help you discover knowledge, develop practical skills, and keep growing.</p>
-            </div>
-            <span class="learner-about-mark" aria-hidden="true">M</span>
-        </section>
-
-        <footer class="learner-footer">
-            <span>© {{ date('Y') }} Mantiq</span>
-            <span>Learn · Grow · Build</span>
-        </footer>
-    </main>
-
-    <nav class="dashboard-nav learner-bottom-nav" aria-label="Learner navigation">
-        <a href="{{ route('dashboard') }}" class="active" aria-current="page">
-            <img class="nav-icon" src="{{ asset('images/mantiq/home.svg') }}" alt="">
-            <span>Home</span>
-        </a>
-        <a href="{{ route('learning.index', ['track' => 'tech']) }}">
-            <img class="nav-icon" src="{{ asset('images/mantiq/tech-track.svg') }}" alt="">
-            <span>Tech</span>
-        </a>
-        <a href="{{ route('learning.index', ['track' => 'business']) }}">
-            <img class="nav-icon" src="{{ asset('images/mantiq/b2b-route.svg') }}" alt="">
-            <span>Business</span>
-        </a>
-        <a href="{{ route('learning.podcasts') }}">
-            <img class="nav-icon" src="{{ asset('images/mantiq/buildcast.svg') }}" alt="">
-            <span>Podcast</span>
-        </a>
-        <a href="#about-mantiq">
-            <img class="nav-icon" src="{{ asset('images/mantiq/about-me.svg') }}" alt="">
-            <span>About</span>
-        </a>
-    </nav>
+    @foreach ([['tech', $techContents, __('Tech courses'), 'tech'], ['business', $businessContents, __('Business courses'), 'business']] as [$track, $items, $title, $t])
+        @if ($items->isNotEmpty())
+            <section class="section" style="padding-top:2.5rem">
+                <div class="section-head"><h2>{{ $title }}</h2><a href="{{ route('learning.index', $t) }}" class="btn btn-ghost btn-sm">{{ __('See all courses') }} →</a></div>
+                <div class="grid-cards">@foreach ($items->take(3) as $c)<x-course-card :content="$c" />@endforeach</div>
+            </section>
+        @endif
+    @endforeach
 </div>
 @endsection

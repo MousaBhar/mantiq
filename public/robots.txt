@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /teacher
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /checkout
+Disallow: /assistant
+Disallow: /profile
+Allow: /
